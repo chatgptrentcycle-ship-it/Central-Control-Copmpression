@@ -1,0 +1,3693 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="military-elite">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPER DEWA v2.0 | Pusat Komando Pertahanan Strategis Nasional</title>
+    <meta name="description" content="SUPER DEWA v2.0 - Platform Pusat Komando Strategis Nasional dengan analitik real-time, peta pos strategis, manajemen personel, dan kontrol akses berbasis peran.">
+    <meta name="theme-color" content="#06090f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --bg-primary: #06090f;
+            --bg-secondary: #0a0f1a;
+            --bg-tertiary: #0f1626;
+            --bg-card: rgba(15, 22, 38, 0.82);
+            --bg-card-solid: #0f1626;
+            --bg-hover: rgba(255, 255, 255, 0.04);
+            --gold: #c8a45c;
+            --gold-light: #e0c37f;
+            --gold-dark: #9a7836;
+            --gold-soft: rgba(200, 164, 92, 0.12);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.14);
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.14);
+            --blue: #3b82f6;
+            --blue-soft: rgba(59, 130, 246, 0.14);
+            --text-primary: #edf2f7;
+            --text-secondary: #a8b6c8;
+            --text-muted: #68778d;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --border-default: rgba(255, 255, 255, 0.12);
+            --border-gold: rgba(200, 164, 92, 0.38);
+            --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.55);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            --font-display: 'Orbitron', 'Rajdhani', sans-serif;
+            --font-heading: 'Rajdhani', 'Inter', sans-serif;
+            --font-body: 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --sidebar-w: 264px;
+            --topbar-h: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            font-size: 15px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #1e293b #06090f;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Buttons & Inputs */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #06090f;
+            box-shadow: 0 4px 18px rgba(200, 164, 92, 0.28);
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: var(--border-gold);
+            color: var(--gold);
+        }
+        .btn-outline:hover:not(:disabled) {
+            background: var(--gold-soft);
+        }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-default);
+            color: var(--text-primary);
+        }
+        .btn-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.09);
+        }
+        .btn-danger {
+            background: var(--red-soft);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.24);
+        }
+        .btn-sm { padding: 6px 12px; font-size: 0.78rem; letter-spacing: 1px; }
+
+        .input, .select, .textarea {
+            width: 100%;
+            background: rgba(6, 9, 15, 0.85);
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(200, 164, 92, 0.14);
+        }
+        .textarea { min-height: 90px; resize: vertical; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .form-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .badge-emerald { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-red { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-blue { background: var(--blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-gold { background: var(--gold-soft); color: var(--gold-light); border: 1px solid var(--border-gold); }
+
+        /* ==================== 1. PUBLIC LANDING GATE ==================== */
+        .public-view {
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse at 25% 20%, rgba(200, 164, 92, 0.08) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 75%, rgba(59, 130, 246, 0.06) 0%, transparent 55%),
+                var(--bg-primary);
+            position: relative;
+        }
+        .public-grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 56px 56px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .pub-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 70px;
+            background: rgba(6, 9, 15, 0.86);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+        }
+        .pub-nav-inner {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.25rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-decoration: none;
+        }
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid var(--gold);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--gold-soft);
+            font-size: 1rem;
+        }
+        .pub-hero {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 72px 24px 64px;
+            text-align: center;
+        }
+        .pub-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            border: 1px solid var(--border-gold);
+            background: var(--gold-soft);
+            padding: 7px 16px;
+            border-radius: 999px;
+            margin-bottom: 22px;
+        }
+        .pub-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 3px;
+            line-height: 1.12;
+            margin-bottom: 16px;
+        }
+        .pub-title span { color: var(--gold); }
+        .pub-desc {
+            max-width: 680px;
+            margin: 0 auto 32px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .pub-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 48px;
+        }
+        .pub-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            max-width: 860px;
+            margin: 0 auto 60px;
+        }
+        .pub-stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: 20px 14px;
+        }
+        .pub-stat-val {
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+        .pub-stat-lbl {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .pub-section {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px 64px;
+        }
+        .pub-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            text-align: left;
+        }
+        .info-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.15rem;
+            letter-spacing: 1.5px;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .info-card p { color: var(--text-secondary); font-size: 0.9rem; }
+
+        /* ==================== 2. LOGIN PORTAL ==================== */
+        .login-view {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(200, 164, 92, 0.09) 0%, transparent 60%),
+                var(--bg-primary);
+            position: relative;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(15, 22, 38, 0.94);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 2;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-header .brand { justify-content: center; margin-bottom: 8px; }
+        .login-sub {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .role-preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .role-preset {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        .role-preset:hover, .role-preset.selected {
+            border-color: var(--gold);
+            background: var(--gold-soft);
+            color: var(--gold-light);
+        }
+        .role-preset strong {
+            display: block;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .role-preset span {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+        .login-error {
+            background: var(--red-soft);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            margin-bottom: 14px;
+        }
+
+        /* ==================== 3. DASHBOARD WORKSPACE ==================== */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.28s ease;
+        }
+        .sidebar-header {
+            height: var(--topbar-h);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .nav-group-title {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            padding: 10px 12px 4px;
+        }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s ease;
+        }
+        .nav-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .nav-item.active {
+            background: var(--gold-soft);
+            border-color: var(--border-gold);
+            color: var(--gold-light);
+        }
+        .nav-count {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+        }
+        .sidebar-footer {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(6, 9, 15, 0.45);
+        }
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--gold-soft);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .user-meta strong { display: block; font-size: 0.88rem; line-height: 1.2; }
+        .user-meta span { font-family: var(--font-mono); font-size: 0.68rem; color: var(--gold); text-transform: uppercase; }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 90;
+        }
+
+        /* Main Area */
+        .workspace-main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            height: var(--topbar-h);
+            background: rgba(10, 15, 26, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 60;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 1.15rem;
+        }
+        .page-title-wrap h1 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title-wrap p {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--emerald-soft);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
+        }
+
+        .content-body {
+            padding: 24px;
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Panels & Grids */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+        .panel-sub {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            position: relative;
+        }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 16px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.55;
+        }
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .kpi-val {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .kpi-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .grid-map { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; }
+        .chart-box { position: relative; height: 270px; width: 100%; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border-default);
+            color: var(--text-secondary);
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: var(--gold-soft);
+            border-color: var(--border-gold);
+            color: var(--gold-light);
+        }
+
+        /* Tables */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .toolbar .input { max-width: 260px; }
+        .toolbar .select { max-width: 180px; }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+        thead th {
+            text-align: left;
+            padding: 11px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(200, 164, 92, 0.06);
+            border-bottom: 1px solid var(--border-gold);
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+        .td-strong { color: var(--text-primary); font-weight: 600; }
+        .td-mono { font-family: var(--font-mono); font-size: 0.78rem; }
+        .action-row { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+        /* Map */
+        #strategicMap {
+            height: 440px;
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-default);
+            background: #080c14;
+            z-index: 1;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #0f1626 !important;
+            color: #edf2f7 !important;
+            border: 1px solid rgba(200, 164, 92, 0.45);
+        }
+        .post-detail-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.86rem;
+        }
+        .detail-row span:first-child { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; }
+
+        /* Org Chart */
+        .org-root {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 12px 0;
+        }
+        .org-node {
+            background: rgba(6, 9, 15, 0.85);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            text-align: center;
+            min-width: 210px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .org-node:hover, .org-node.active {
+            background: var(--gold-soft);
+            transform: translateY(-2px);
+        }
+        .org-node strong { display: block; font-family: var(--font-heading); font-size: 1rem; letter-spacing: 1px; color: var(--gold-light); }
+        .org-node span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); }
+        .org-branches {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+            border-radius: 999px;
+        }
+
+        /* Alerts Feed */
+        .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(6, 9, 15, 0.6);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--gold);
+            margin-bottom: 10px;
+        }
+        .alert-item.kritis { border-left-color: var(--red); }
+        .alert-item.peringatan { border-left-color: var(--amber); }
+        .alert-item.info { border-left-color: var(--emerald); }
+        .alert-item.read { opacity: 0.6; }
+
+        /* Toggle Switch */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .switch {
+            position: relative;
+            width: 46px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: #1e293b;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid var(--border-default);
+        }
+        .slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            top: 2px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .switch input:checked + .slider { background: var(--gold-soft); border-color: var(--gold); }
+        .switch input:checked + .slider::before { transform: translateX(22px); background: var(--gold); }
+
+        /* Modal & Toast */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .modal-close {
+            background: none;
+            border: 1px solid var(--border-default);
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 400;
+            background: #0f1626;
+            border: 1px solid var(--border-gold);
+            color: var(--text-primary);
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        .restricted-box {
+            text-align: center;
+            padding: 48px 20px;
+            border: 1px dashed rgba(239, 68, 68, 0.4);
+            border-radius: var(--radius-lg);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .map-toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .map-toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-default);
+            background: rgba(6, 9, 15, 0.75);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .map-toggle-pill input { accent-color: var(--gold); cursor: pointer; }
+        .search-result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .search-result-item {
+            width: 100%;
+            text-align: left;
+            background: rgba(6, 9, 15, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .search-result-item:hover {
+            border-color: var(--border-gold);
+            background: var(--gold-soft);
+        }
+        .dropzone {
+            border: 2px dashed var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 32px 20px;
+            text-align: center;
+            background: rgba(200, 164, 92, 0.04);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .dropzone:hover, .dropzone.dragover {
+            background: rgba(200, 164, 92, 0.12);
+            border-color: var(--gold-light);
+        }
+        .compress-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .compress-stat {
+            background: rgba(6, 9, 15, 0.75);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+        }
+        .compress-stat strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            color: var(--gold-light);
+        }
+        .compress-stat span {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .progress-slider {
+            width: 110px;
+            accent-color: var(--gold);
+            cursor: pointer;
+        }
+        .cloud-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 11px;
+            border-radius: var(--radius-md);
+            background: rgba(200, 164, 92, 0.1);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+        }
+        .cloud-icon-btn:hover {
+            background: rgba(200, 164, 92, 0.22);
+            transform: translateY(-1px);
+        }
+        .cloud-icon-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .firebase-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 720px) {
+            .compress-stats, .firebase-grid { grid-template-columns: 1fr; }
+        }
+        #printSheet { display: none; }
+        @media print {
+            body { background: #ffffff !important; color: #111827 !important; }
+            #publicView, #loginView, #appShell, #modalBackdrop, #toast { display: none !important; }
+            #printSheet {
+                display: block !important;
+                padding: 24px;
+                font-family: 'Inter', sans-serif;
+                color: #111827;
+            }
+            #printSheet h1 { font-size: 18pt; margin-bottom: 4px; letter-spacing: 2px; }
+            #printSheet .print-meta { font-size: 9pt; color: #4b5563; margin-bottom: 16px; border-bottom: 2px solid #111827; padding-bottom: 10px; }
+            #printSheet table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+            #printSheet th, #printSheet td { border: 1px solid #d1d5db; padding: 7px 8px; text-align: left; color: #111827; }
+            #printSheet th { background: #f3f4f6; font-weight: 700; }
+            #printSheet .print-sign { margin-top: 32px; display: flex; justify-content: flex-end; font-size: 9.5pt; }
+        }
+
+        @media (max-width: 1080px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-2, .grid-map, .pub-grid-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-backdrop.open { display: block; }
+            .workspace-main { margin-left: 0; }
+            .menu-toggle { display: inline-grid; place-items: center; }
+            .pub-stats { grid-template-columns: repeat(2, 1fr); }
+            .status-pill { display: none; }
+        }
+        @media (max-width: 560px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .content-body { padding: 16px; }
+            .topbar { padding: 0 14px; }
+            .role-preset-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== VIEW 1: PUBLIC LANDING GATE ==================== -->
+    <div id="publicView" class="public-view">
+        <div class="public-grid-bg" aria-hidden="true"></div>
+        <header class="pub-nav">
+            <div class="pub-nav-inner">
+                <a href="#publicView" class="brand" id="pubBrandLink">
+                    <span class="brand-mark">⬡</span> SUPER DEWA
+                </a>
+                <div class="action-row" style="align-items:center;">
+                    <button type="button" class="cloud-icon-btn" id="btnCloudHubPublic" title="Integrasi GitHub &amp; Firebase">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        <span>GH•FB</span>
+                    </button>
+                    <button type="button" class="btn btn-gold btn-sm" id="btnOpenLoginTop">Masuk Komando</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="pub-hero">
+            <div class="pub-kicker">⬡ SISTEM PERTAHANAN STRATEGIS NASIONAL • v2.0</div>
+            <h1 class="pub-title">PUSAT KOMANDO<br><span>SUPER DEWA</span></h1>
+            <p class="pub-desc">Platform komando terpadu untuk pemantauan pos strategis nasional, analitik ancaman real-time, manajemen personel, dan pencatatan audit operasional berbasis peran.</p>
+            <div class="pub-actions">
+                <button type="button" class="btn btn-gold" id="btnOpenLoginHero">Masuk Pusat Komando</button>
+                <button type="button" class="btn btn-outline" id="btnScrollArch">Lihat Arsitektur Sistem</button>
+            </div>
+            <div class="pub-stats">
+                <div class="pub-stat-card"><div class="pub-stat-val" id="pubStatPersonel">8</div><div class="pub-stat-lbl">Personel Terdaftar</div></div>
+                <div class="pub-stat-card"><div class="pub-stat-val" id="pubStatPos">10</div><div class="pub-stat-lbl">Pos Strategis</div></div>
+                <div class="pub-stat-card"><div class="pub-stat-val">99.8%</div><div class="pub-stat-lbl">Uptime Sistem</div></div>
+                <div class="pub-stat-card"><div class="pub-stat-val">256-BIT</div><div class="pub-stat-lbl">Enkripsi Aktif</div></div>
+            </div>
+        </section>
+
+        <section class="pub-section" id="archSection">
+            <div class="pub-grid-3">
+                <div class="info-card">
+                    <h3>Analitik &amp; Geospasial</h3>
+                    <p>Visualisasi tren insiden bulanan, kesiapan divisi, dan peta pos strategis interaktif lintas wilayah Indonesia dengan pemantauan status aktif.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Kontrol Akses Berbasis Peran</h3>
+                    <p>Pemisahan hak akses ketat untuk Komandan, Analis Intelijen, dan Operator Pos lengkap dengan pencatatan jejak audit otomatis.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Operasional &amp; Arsip Terpadu</h3>
+                    <p>Alur input hingga verifikasi laporan harian, pelacakan progres misi, serta repositori dokumen strategis dalam satu antarmuka.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== VIEW 2: LOGIN PORTAL ==================== -->
+    <div id="loginView" class="login-view hidden">
+        <div class="public-grid-bg" aria-hidden="true"></div>
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand"><span class="brand-mark">⬡</span> SUPER DEWA</div>
+                <div class="login-sub">Otorisasi Akses Pusat Komando</div>
+            </div>
+
+            <div class="form-label" style="margin-bottom:8px;">Pilih Profil Otorisasi</div>
+            <div class="role-preset-grid" id="rolePresetGrid">
+                <button type="button" class="role-preset selected" data-preset="komandan">
+                    <strong>Komandan</strong>
+                    <span>Akses Penuh</span>
+                </button>
+                <button type="button" class="role-preset" data-preset="analis">
+                    <strong>Analis</strong>
+                    <span>Intel &amp; Verifikasi</span>
+                </button>
+                <button type="button" class="role-preset" data-preset="operator">
+                    <strong>Operator</strong>
+                    <span>Input Pos</span>
+                </button>
+            </div>
+
+            <div id="loginError" class="login-error hidden"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email Dinas</label>
+                    <input type="email" id="loginEmail" class="input" value="komandan@superdewa.id" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPass">Kata Sandi</label>
+                    <input type="password" id="loginPass" class="input" value="superdewa2026" required>
+                </div>
+                <button type="submit" class="btn btn-gold" style="width:100%;margin-top:6px;">Otorisasi &amp; Masuk</button>
+            </form>
+
+            <button type="button" class="btn btn-ghost btn-sm" id="btnBackToPublic" style="width:100%;margin-top:12px;">Kembali ke Gerbang Publik</button>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: DASHBOARD WORKSPACE ==================== -->
+    <div id="appShell" class="app-shell hidden">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Menu Modul">
+            <div class="sidebar-header">
+                <a href="#mod-command" class="brand" id="sidebarBrand" style="font-size:1.1rem;">
+                    <span class="brand-mark" style="width:30px;height:30px;font-size:0.9rem;">⬡</span> SUPER DEWA
+                </a>
+                <button type="button" class="modal-close hidden" id="btnCloseSidebar" aria-label="Tutup Menu">×</button>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <div class="nav-group-title">Operasi Utama</div>
+                <button type="button" class="nav-item active" data-module="command">
+                    <span class="nav-item-left"><span>◈</span> Command Center</span>
+                </button>
+                <button type="button" class="nav-item" data-module="peta">
+                    <span class="nav-item-left"><span>◎</span> Peta &amp; Pos Strategis</span>
+                </button>
+                <button type="button" class="nav-item" data-module="personel">
+                    <span class="nav-item-left"><span>⬢</span> Personel &amp; Struktur</span>
+                </button>
+                <button type="button" class="nav-item" data-module="operasi">
+                    <span class="nav-item-left"><span>▣</span> Operasi &amp; Laporan</span>
+                </button>
+
+                <div class="nav-group-title">Informasi &amp; Sistem</div>
+                <button type="button" class="nav-item" data-module="media">
+                    <span class="nav-item-left"><span>▤</span> Media &amp; Arsip</span>
+                </button>
+                <button type="button" class="nav-item" data-module="notifikasi">
+                    <span class="nav-item-left"><span>⚠</span> Monitoring &amp; Alert</span>
+                    <span class="nav-count" id="navUnreadCount">0</span>
+                </button>
+                <button type="button" class="nav-item" data-module="pengaturan" id="navSettingsBtn">
+                    <span class="nav-item-left"><span>⚙</span> Pengaturan &amp; Audit</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="user-avatar" id="userAvatar">KA</div>
+                    <div class="user-meta">
+                        <strong id="userNameDisplay">Kol. Arjuna</strong>
+                        <span id="userRoleDisplay">Komandan</span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" id="btnLogout" style="width:100%;">Keluar Sesi</button>
+            </div>
+        </aside>
+
+        <div class="workspace-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="btnMenuToggle" aria-label="Buka Navigasi">☰</button>
+                    <div class="page-title-wrap">
+                        <h1 id="topbarTitle">Command Center</h1>
+                        <p id="topbarSubtitle">Ringkasan kesiapan &amp; analitik strategis nasional</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnGlobalSearch">Cari (Ctrl+K)</button>
+                    <div class="status-pill"><span class="status-dot"></span> SISTEM ONLINE</div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnQuickAlert">Alert (<span id="topAlertCount">0</span>)</button>
+                    <button type="button" class="cloud-icon-btn" id="btnCloudHubTop" title="Integrasi GitHub &amp; Firebase">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        <span>GH•FB</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="content-body">
+
+                <!-- MODUL 1: COMMAND CENTER -->
+                <section id="mod-command" class="module-view">
+                    <div class="kpi-grid" id="kpiGrid"></div>
+
+                    <div class="grid-2">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Tren Insiden &amp; Aktivitas</div>
+                                    <div class="panel-sub">Pemantauan laporan masuk vs terverifikasi</div>
+                                </div>
+                                <select id="chartPeriodSelect" class="select" style="width:auto;min-width:130px;">
+                                    <option value="6m">6 Bulan Terakhir</option>
+                                    <option value="30d">30 Hari Terakhir</option>
+                                    <option value="7d">7 Hari Terakhir</option>
+                                </select>
+                            </div>
+                            <div class="chart-box"><canvas id="trendChart"></canvas></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Distribusi Personel per Divisi</div>
+                                    <div class="panel-sub">Dihitung langsung dari direktori personel</div>
+                                </div>
+                            </div>
+                            <div class="chart-box"><canvas id="divisionChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Laporan Terbaru</div>
+                                <div class="panel-sub">Antrean laporan operasional terkini</div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" id="btnGoReportsFromDash">Kelola Laporan</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Kode</th><th>Judul Laporan</th><th>Sektor</th><th>Prioritas</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="dashRecentReports"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODUL 2: PETA & POS STRATEGIS -->
+                <section id="mod-peta" class="module-view hidden">
+                    <div class="grid-map">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Peta Sebaran Pos Strategis</div>
+                                    <div class="panel-sub">Klik penanda pos untuk melihat telemetri &amp; komandan</div>
+                                </div>
+                                <div class="map-toggle-group">
+                                    <label class="map-toggle-pill"><input type="checkbox" id="toggleRadar" checked> Radius Radar</label>
+                                    <label class="map-toggle-pill"><input type="checkbox" id="toggleRoutes" checked> Jalur Patroli</label>
+                                    <button type="button" class="btn btn-outline btn-sm" id="btnMapAddMode">+ Tambah Pos di Peta</button>
+                                    <select id="mapStatusFilter" class="select" style="width:auto;min-width:130px;">
+                                        <option value="all">Semua Status</option>
+                                        <option value="Aktif">Aktif</option>
+                                        <option value="Siaga">Siaga</option>
+                                        <option value="Kritis">Kritis</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="strategicMap"></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div class="panel-title">Detail Pos Terpilih</div>
+                            </div>
+                            <div id="postDetailPanel" class="post-detail-box"></div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title">Daftar Pos Strategis</div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>ID Pos</th><th>Nama Pos</th><th>Sektor</th><th>Koordinat</th><th>Uptime</th><th>Status</th><th>Aksi</th></tr>
+                                </thead>
+                                <tbody id="postsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODUL 3: PERSONEL & STRUKTUR -->
+                <section id="mod-personel" class="module-view hidden">
+                    <div class="tabs">
+                        <button type="button" class="tab-btn active" data-pers-tab="direktori">Direktori Personel</button>
+                        <button type="button" class="tab-btn" data-pers-tab="struktur">Struktur Komando</button>
+                    </div>
+
+                    <div id="persTabDirektori" class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Direktori Personel Aktif</div>
+                                <div class="panel-sub" id="persRoleHint">Cari, filter, dan kelola data personel</div>
+                            </div>
+                            <div class="action-row">
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnExportCsv">Ekspor CSV</button>
+                                <button type="button" class="btn btn-gold btn-sm" id="btnAddPersonnel">+ Tambah Personel</button>
+                            </div>
+                        </div>
+
+                        <div class="toolbar">
+                            <input type="search" id="persSearch" class="input" placeholder="Cari nama, ID, atau pangkat...">
+                            <select id="persDivFilter" class="select">
+                                <option value="all">Semua Divisi</option>
+                                <option value="Intelijen">Intelijen</option>
+                                <option value="Operasional">Operasional</option>
+                                <option value="Cyber">Cyber</option>
+                                <option value="Logistik">Logistik</option>
+                            </select>
+                            <select id="persStatusFilter" class="select">
+                                <option value="all">Semua Status</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Siaga">Siaga</option>
+                                <option value="Cuti">Cuti</option>
+                            </select>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>ID</th><th>Nama</th><th>Pangkat</th><th>Divisi</th><th>Pos</th><th>Status</th><th>Aksi</th></tr>
+                                </thead>
+                                <tbody id="personnelTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="persTabStruktur" class="panel hidden">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Bagan Hierarki Komando</div>
+                                <div class="panel-sub">Klik divisi untuk melihat ringkasan personel</div>
+                            </div>
+                        </div>
+                        <div class="org-root" id="orgChartContainer"></div>
+                        <div id="orgDivisionDetail" class="panel" style="margin-top:16px;margin-bottom:0;background:rgba(6,9,15,0.6);"></div>
+                    </div>
+                </section>
+
+                <!-- MODUL 4: OPERASI & LAPORAN -->
+                <section id="mod-operasi" class="module-view hidden">
+                    <div class="tabs">
+                        <button type="button" class="tab-btn active" data-op-tab="laporan">Laporan Harian</button>
+                        <button type="button" class="tab-btn" data-op-tab="misi">Jadwal &amp; Misi</button>
+                    </div>
+
+                    <div id="opTabLaporan" class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Antrean Laporan Operasional</div>
+                                <div class="panel-sub">Input laporan baru dan verifikasi status</div>
+                            </div>
+                            <div class="action-row">
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnPrintReports">Cetak / PDF</button>
+                                <button type="button" class="btn btn-gold btn-sm" id="btnAddReport">+ Buat Laporan</button>
+                            </div>
+                        </div>
+                        <div class="toolbar">
+                            <select id="repStatusFilter" class="select">
+                                <option value="all">Semua Status</option>
+                                <option value="Menunggu">Menunggu</option>
+                                <option value="Terverifikasi">Terverifikasi</option>
+                                <option value="Ditolak">Ditolak</option>
+                            </select>
+                            <select id="repPrioFilter" class="select">
+                                <option value="all">Semua Prioritas</option>
+                                <option value="Tinggi">Tinggi</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Rendah">Rendah</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Kode</th><th>Judul</th><th>Sektor</th><th>Pelapor</th><th>Prioritas</th><th>Status</th><th>Aksi</th></tr>
+                                </thead>
+                                <tbody id="reportsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="opTabMisi" class="panel hidden">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Operasi &amp; Agenda Berjalan</div>
+                                <div class="panel-sub">Pelacakan progres misi lintas divisi (geser slider untuk pembaruan cepat)</div>
+                            </div>
+                            <button type="button" class="btn btn-gold btn-sm" id="btnAddMission">+ Tambah Misi</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Kode</th><th>Nama Misi</th><th>Lokasi</th><th>Jadwal</th><th>Progres</th><th>Status</th><th>Aksi</th></tr>
+                                </thead>
+                                <tbody id="operationsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODUL 5: MEDIA & ARSIP -->
+                <section id="mod-media" class="module-view hidden">
+                    <div class="tabs">
+                        <button type="button" class="tab-btn active" data-media-tab="arsip">Repositori &amp; Berita</button>
+                        <button type="button" class="tab-btn" data-media-tab="kompresi">Kompresi PDF &amp; Word (.docx)</button>
+                    </div>
+
+                    <div id="mediaTabArsip">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Repositori Dokumen &amp; Arsip</div>
+                                    <div class="panel-sub">Unduh panduan resmi, template laporan, dan arsip operasional</div>
+                                </div>
+                                <button type="button" class="btn btn-gold btn-sm" id="btnAddDoc">+ Tambah Dokumen</button>
+                            </div>
+                            <div class="toolbar">
+                                <select id="docCatFilter" class="select">
+                                    <option value="all">Semua Kategori</option>
+                                    <option value="Panduan">Panduan</option>
+                                    <option value="Template">Template</option>
+                                    <option value="Arsip">Arsip</option>
+                                </select>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr><th>Kode</th><th>Judul Dokumen</th><th>Kategori</th><th>Ukuran</th><th>Diunggah Oleh</th><th>Aksi</th></tr>
+                                    </thead>
+                                    <tbody id="docsTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div class="panel-title">Berita &amp; Briefing Internal</div>
+                            </div>
+                            <div class="grid-2" id="newsGrid"></div>
+                        </div>
+                    </div>
+
+                    <div id="mediaTabKompresi" class="panel hidden">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Sistem Kompresi Dokumen (PDF &amp; Word .docx)</div>
+                                <div class="panel-sub">Diproses 100% lokal di browser — aman untuk dokumen sensitif &amp; siap jalan di GitHub Pages</div>
+                            </div>
+                            <div class="action-row" style="flex-wrap:wrap;">
+                                <select id="pdfCompressMode" class="select" style="width:auto;min-width:195px;">
+                                    <option value="aggressive" selected>PDF: Agresif (Scan/Gambar)</option>
+                                    <option value="lossless">PDF: Struktur (Teks Utuh)</option>
+                                </select>
+                                <select id="compressLevel" class="select" style="width:auto;min-width:195px;">
+                                    <option value="0.82">Ringan (Kualitas Tinggi)</option>
+                                    <option value="0.65" selected>Seimbang (Rekomendasi)</option>
+                                    <option value="0.45">Maksimal (Kecil)</option>
+                                    <option value="0.28">Ekstrem (Ultra Kecil)</option>
+                                </select>
+                                <label class="map-toggle-pill"><input type="checkbox" id="compressGrayscale"> Grayscale (Hitam-Putih)</label>
+                            </div>
+                        </div>
+
+                        <div id="compressDropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih file PDF atau DOCX">
+                            <input type="file" id="compressFileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">
+                            <div style="font-size:2rem;margin-bottom:8px;">📄</div>
+                            <strong style="display:block;font-family:var(--font-heading);font-size:1.1rem;color:var(--gold-light);letter-spacing:1px;">KLIK ATAU SERET FILE PDF / DOCX KE SINI</strong>
+                            <span class="panel-sub">Word (.docx): kompresi ulang gambar internal &amp; DEFLATE level 9 • PDF: pembersihan metadata &amp; optimasi object stream</span>
+                        </div>
+
+                        <div id="compressResultBox" class="hidden" style="margin-top:18px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                <strong id="compressFileName" class="td-strong">-</strong>
+                                <span id="compressStatusBadge" class="badge badge-emerald">Selesai</span>
+                            </div>
+                            <div class="compress-stats">
+                                <div class="compress-stat"><strong id="compOrigSize">0 KB</strong><span>Ukuran Asli</span></div>
+                                <div class="compress-stat"><strong id="compNewSize">0 KB</strong><span>Setelah Kompresi</span></div>
+                                <div class="compress-stat"><strong id="compSavedPct">0%</strong><span>Penghematan</span></div>
+                            </div>
+                            <div id="compressNote" class="panel-sub" style="margin-bottom:14px;"></div>
+                            <div class="action-row">
+                                <button type="button" class="btn btn-gold btn-sm" id="btnDownloadCompressed">Unduh Hasil Kompresi</button>
+                                <button type="button" class="btn btn-outline btn-sm" id="btnSaveCompressedToArchive">Catat ke Arsip</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MODUL 6: MONITORING & NOTIFIKASI -->
+                <section id="mod-notifikasi" class="module-view hidden">
+                    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Server Komando</span><span class="badge badge-emerald">Online</span></div>
+                            <div class="kpi-val" id="telUptime">99.94%</div>
+                            <div class="kpi-meta" id="telLatency">Latensi rata-rata 18 ms</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Firewall Multi-Layer</span><span class="badge badge-emerald">Aktif</span></div>
+                            <div class="kpi-val">0 Intrusi</div>
+                            <div class="kpi-meta">Pemindaian otomatis tiap 30 dtk</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Enkripsi Kanal</span><span class="badge badge-gold">AES-256</span></div>
+                            <div class="kpi-val">Terproteksi</div>
+                            <div class="kpi-meta">Rotasi kunci otomatis aktif</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">Pusat Peringatan &amp; Log Kejadian</div>
+                                <div class="panel-sub">Filter berdasarkan tingkat keparahan dan tandai status tindak lanjut</div>
+                            </div>
+                            <div class="action-row">
+                                <select id="alertLevelFilter" class="select" style="width:auto;min-width:130px;">
+                                    <option value="all">Semua Level</option>
+                                    <option value="Kritis">Kritis</option>
+                                    <option value="Peringatan">Peringatan</option>
+                                    <option value="Info">Info</option>
+                                </select>
+                                <button type="button" class="btn btn-outline btn-sm" id="btnRefreshTelemetry">Refresh Telemetri</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnMarkAllRead">Tandai Semua Dibaca</button>
+                            </div>
+                        </div>
+                        <div id="alertsList"></div>
+                    </div>
+                </section>
+
+                <!-- MODUL 7: PENGATURAN & AUDIT LOG (KOMANDAN ONLY) -->
+                <section id="mod-pengaturan" class="module-view hidden">
+                    <div id="settingsRestricted" class="restricted-box hidden">
+                        <h3 style="font-family:var(--font-display);color:#f87171;margin-bottom:8px;">AKSES DIBATASI</h3>
+                        <p style="color:var(--text-secondary);">Modul Pengaturan Sistem dan Audit Log hanya dapat diakses oleh peran <strong>Komandan (Admin)</strong>.</p>
+                    </div>
+
+                    <div id="settingsContent">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Sinkronisasi Firebase Realtime Database &amp; Backup</div>
+                                    <div class="panel-sub">Hubungkan ke Firebase RTDB agar data sinkron lintas perangkat saat di-hosting di GitHub Pages</div>
+                                </div>
+                                <span id="fbStatusBadge" class="badge badge-blue">Mode Lokal</span>
+                            </div>
+                            <div class="firebase-grid">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="fbDbUrl">Firebase Realtime Database URL</label>
+                                    <input type="url" id="fbDbUrl" class="input" placeholder="https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="fbAuthToken">Auth Token / Secret (Opsional)</label>
+                                    <input type="password" id="fbAuthToken" class="input" placeholder="Kosongkan jika pakai rules publik/dev">
+                                </div>
+                            </div>
+                            <div class="toolbar" style="margin-bottom:0;margin-top:12px;">
+                                <button type="button" class="btn btn-gold btn-sm" id="btnSaveFirebase">Simpan &amp; Sinkron</button>
+                                <button type="button" class="btn btn-outline btn-sm" id="btnPullFirebase">Tarik dari Firebase</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnPushFirebase">Kirim ke Firebase</button>
+                                <button type="button" class="btn btn-danger btn-sm" id="btnDisconnectFirebase">Mode Lokal</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnBackupJson">Backup JSON</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnRestoreJson">Restore JSON</button>
+                                <input type="file" id="inputRestoreJson" accept=".json,application/json" class="hidden">
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Konfigurasi Keamanan &amp; Notifikasi</div>
+                                    <div class="panel-sub">Setiap perubahan otomatis dicatat ke Audit Trail</div>
+                                </div>
+                                <button type="button" class="btn btn-danger btn-sm" id="btnResetState">Reset Data Awal</button>
+                            </div>
+                            <div id="settingsToggles"></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Audit Trail Sistem (Append-Only)</div>
+                                    <div class="panel-sub">Riwayat login, modifikasi data, dan perubahan konfigurasi</div>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr><th>Waktu</th><th>Aktor</th><th>Peran</th><th>Aksi</th><th>Target</th></tr>
+                                    </thead>
+                                    <tbody id="auditTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL UNIVERSAL -->
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle" class="panel-title">Modal</h3>
+                <button type="button" class="modal-close" id="btnCloseModal" aria-label="Tutup">×</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- PRINT SHEET (RESMI PDF) -->
+    <div id="printSheet" aria-hidden="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        (function() {
+            const STORAGE_KEY = 'super_dewa_v2_state';
+
+            const ACCOUNTS = {
+                komandan: { email: 'komandan@superdewa.id', pass: 'superdewa2026', nama: 'Kol. Arjuna Pratama', pangkat: 'Kolonel', role: 'komandan', roleLabel: 'Komandan', sektor: 'Semua Sektor', avatar: 'KA' },
+                analis: { email: 'analis@superdewa.id', pass: 'superdewa2026', nama: 'May. Citra Lestari', pangkat: 'Mayor', role: 'analis', roleLabel: 'Analis Intelijen', sektor: 'Semua Sektor', avatar: 'CL' },
+                operator: { email: 'operator@superdewa.id', pass: 'superdewa2026', nama: 'Kapt. Bima Sakti', pangkat: 'Kapten', role: 'operator', roleLabel: 'Operator Pos', sektor: 'Sektor Sulawesi', avatar: 'BS' }
+            };
+
+            function getDefaultState() {
+                return {
+                    personnel: [
+                        { id: 'SD-001', nama: 'Kol. Arjuna Pratama', pangkat: 'Kolonel', divisi: 'Intelijen', pos: 'Pos Jakarta', status: 'Aktif' },
+                        { id: 'SD-002', nama: 'May. Citra Lestari', pangkat: 'Mayor', divisi: 'Intelijen', pos: 'Pos Surabaya', status: 'Aktif' },
+                        { id: 'SD-003', nama: 'Kapt. Bima Sakti', pangkat: 'Kapten', divisi: 'Operasional', pos: 'Pos Manado', status: 'Siaga' },
+                        { id: 'SD-004', nama: 'Lettu. Dimas Mahendra', pangkat: 'Letnan Satu', divisi: 'Cyber', pos: 'Pos Jakarta', status: 'Aktif' },
+                        { id: 'SD-005', nama: 'May. Hendra Wijaya', pangkat: 'Mayor', divisi: 'Operasional', pos: 'Pos Medan', status: 'Aktif' },
+                        { id: 'SD-006', nama: 'Kapt. Rina Kusuma', pangkat: 'Kapten', divisi: 'Logistik', pos: 'Pos Balikpapan', status: 'Aktif' },
+                        { id: 'SD-007', nama: 'Lettu. Fajar Nugroho', pangkat: 'Letnan Satu', divisi: 'Cyber', pos: 'Pos Makassar', status: 'Siaga' },
+                        { id: 'SD-008', nama: 'Serka. Yoga Saputra', pangkat: 'Sersan Kepala', divisi: 'Logistik', pos: 'Pos Ambon', status: 'Cuti' }
+                    ],
+                    posts: [
+                        { id: 'POS-01', nama: 'Pos Komando Pusat Jakarta', sektor: 'Sektor Jawa', lat: -6.1753, lng: 106.8269, komandan: 'Kol. Arjuna Pratama', personel: 42, uptime: '99.9%', status: 'Aktif' },
+                        { id: 'POS-02', nama: 'Pos Sektor Barat Medan', sektor: 'Sektor Sumatera', lat: 3.5894, lng: 98.6739, komandan: 'May. Hendra Wijaya', personel: 28, uptime: '99.7%', status: 'Aktif' },
+                        { id: 'POS-03', nama: 'Pos Maritim Batam', sektor: 'Sektor Sumatera', lat: 1.1300, lng: 104.0531, komandan: 'Kapt. Reza Fahlevi', personel: 24, uptime: '99.5%', status: 'Siaga' },
+                        { id: 'POS-04', nama: 'Pos Armada Timur Surabaya', sektor: 'Sektor Jawa', lat: -7.2463, lng: 112.7378, komandan: 'May. Citra Lestari', personel: 36, uptime: '99.8%', status: 'Aktif' },
+                        { id: 'POS-05', nama: 'Pos Strategis Denpasar', sektor: 'Sektor Bali-Nusra', lat: -8.6717, lng: 115.2339, komandan: 'Kapt. Putu Aditya', personel: 19, uptime: '99.6%', status: 'Aktif' },
+                        { id: 'POS-06', nama: 'Pos Pertahanan Balikpapan', sektor: 'Sektor Kalimantan', lat: -1.2654, lng: 116.8312, komandan: 'Kapt. Rina Kusuma', personel: 26, uptime: '99.9%', status: 'Aktif' },
+                        { id: 'POS-07', nama: 'Pos Komando Makassar', sektor: 'Sektor Sulawesi', lat: -5.1331, lng: 119.4136, komandan: 'Lettu. Fajar Nugroho', personel: 22, uptime: '99.4%', status: 'Siaga' },
+                        { id: 'POS-08', nama: 'Pos Perbatasan Utara Manado', sektor: 'Sektor Sulawesi', lat: 1.4822, lng: 124.8489, komandan: 'Kapt. Bima Sakti', personel: 25, uptime: '99.8%', status: 'Aktif' },
+                        { id: 'POS-09', nama: 'Pos Laut Banda Ambon', sektor: 'Sektor Maluku', lat: -3.6958, lng: 128.1833, komandan: 'Lettu. Samuel Latu', personel: 18, uptime: '98.9%', status: 'Siaga' },
+                        { id: 'POS-10', nama: 'Pos Sektor Timur Jayapura', sektor: 'Sektor Papua', lat: -2.5330, lng: 140.7000, komandan: 'May. Lukas Wenda', personel: 31, uptime: '97.8%', status: 'Kritis' }
+                    ],
+                    reports: [
+                        { id: 'LAP-101', judul: 'Pemantauan Lalu Lintas Maritim Selat Malaka', sektor: 'Sektor Sumatera', pelapor: 'May. Hendra Wijaya', prioritas: 'Sedang', status: 'Terverifikasi', ringkasan: 'Seluruh jalur kapal terpantau normal tanpa anomali radar.', tanggal: '2026-12-08' },
+                        { id: 'LAP-102', judul: 'Deteksi Anomali Sinyal Perbatasan Utara', sektor: 'Sektor Sulawesi', pelapor: 'Kapt. Bima Sakti', prioritas: 'Tinggi', status: 'Menunggu', ringkasan: 'Terdeteksi interferensi frekuensi radio singkat pada pukul 03.15 WITA.', tanggal: '2026-12-09' },
+                        { id: 'LAP-103', judul: 'Audit Kesiapan Jaringan Enkripsi Pusat', sektor: 'Sektor Jawa', pelapor: 'Lettu. Dimas Mahendra', prioritas: 'Rendah', status: 'Terverifikasi', ringkasan: 'Rotasi sertifikat enkripsi selesai 100% di seluruh node.', tanggal: '2026-12-07' },
+                        { id: 'LAP-104', judul: 'Gangguan Cuaca Ekstrem Sektor Timur', sektor: 'Sektor Papua', pelapor: 'May. Lukas Wenda', prioritas: 'Tinggi', status: 'Menunggu', ringkasan: 'Koneksi satelit cadangan diaktifkan untuk menjaga kontinuitas komunikasi.', tanggal: '2026-12-09' }
+                    ],
+                    operations: [
+                        { id: 'OP-01', nama: 'Operasi Garuda Nusantara', lokasi: 'Sektor Sulawesi & Maluku', jadwal: '05–18 Des 2026', progress: 78, status: 'Berjalan' },
+                        { id: 'OP-02', nama: 'Latihan Pertahanan Siber Terpadu', lokasi: 'Pusat Komando Jakarta', jadwal: '10–14 Des 2026', progress: 45, status: 'Berjalan' },
+                        { id: 'OP-03', nama: 'Inspeksi Logistik Pos Perbatasan', lokasi: 'Sektor Kalimantan', jadwal: '01–07 Des 2026', progress: 100, status: 'Selesai' }
+                    ],
+                    documents: [
+                        { id: 'DOC-01', judul: 'Buku Panduan Operasional SUPER DEWA v2.0', kategori: 'Panduan', ukuran: '2.4 MB', uploader: 'Kol. Arjuna Pratama' },
+                        { id: 'DOC-02', judul: 'Template Laporan Harian Sektor Strategis', kategori: 'Template', ukuran: '420 KB', uploader: 'May. Citra Lestari' },
+                        { id: 'DOC-03', judul: 'Arsip Evaluasi Keamanan Kuartal IV 2026', kategori: 'Arsip', ukuran: '5.1 MB', uploader: 'Kol. Arjuna Pratama' }
+                    ],
+                    news: [
+                        { judul: 'Sinkronisasi Radar Lintas Sektor Rampung', tanggal: '08 Des 2026', ringkasan: 'Seluruh 10 pos strategis utama kini terhubung langsung ke kanal pemantauan terpusat dengan latensi di bawah 25 ms.' },
+                        { judul: 'Penerapan Standar Audit Trail Append-Only', tanggal: '06 Des 2026', ringkasan: 'Setiap aktivitas login, verifikasi laporan, dan pembaruan personel tercatat otomatis guna meningkatkan akuntabilitas.' }
+                    ],
+                    alerts: [
+                        { id: 'ALT-01', level: 'Kritis', judul: 'Fluktuasi Link Satelit Pos Jayapura', waktu: '09 Des 2026 • 07:12', pesan: 'Link utama mengalami degradasi 12%; kanal cadangan aktif otomatis.', read: false },
+                        { id: 'ALT-02', level: 'Peringatan', judul: 'Laporan Prioritas Tinggi Menunggu Verifikasi', waktu: '09 Des 2026 • 06:40', pesan: 'LAP-102 dari Pos Manado memerlukan peninjauan Analis/Komandan.', read: false },
+                        { id: 'ALT-03', level: 'Info', judul: 'Sinkronisasi Enkripsi Harian Selesai', waktu: '09 Des 2026 • 00:05', pesan: 'Seluruh token autentikasi dan kunci AES-256 berhasil diperbarui.', read: true }
+                    ],
+                    settings: {
+                        enkripsi256: true,
+                        wajib2fa: true,
+                        notifEmail: true,
+                        modeSiaga: false
+                    },
+                    auditLogs: [
+                        { waktu: '09 Des 2026 07:00', aktor: 'Sistem', peran: 'SYSTEM', aksi: 'SYNC', target: 'Rotasi Kunci Enkripsi AES-256' }
+                    ]
+                };
+            }
+
+            let state = loadState();
+            let currentUser = null;
+            let activeModule = 'command';
+            let selectedPostId = 'POS-01';
+            let selectedOrgDiv = 'Intelijen';
+            let trendChartInstance = null;
+            let divisionChartInstance = null;
+            let leafletMap = null;
+            let leafletLayerGroup = null;
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {}
+                return getDefaultState();
+            }
+
+            const FB_CONFIG_KEY = 'super_dewa_firebase_cfg';
+            const GH_LINK_KEY = 'super_dewa_github_url';
+            const DEFAULT_FIREBASE_CONFIG = {
+                url: 'https://compression-comando-default-rtdb.asia-southeast1.firebasedatabase.app',
+                token: ''
+            };
+            const DEFAULT_GITHUB_URL = 'https://github.com/';
+            let mapAddMode = false;
+            let lastCompressedBlob = null;
+            let lastCompressedName = '';
+            let lastCompressedSizeText = '';
+
+            function getFirebaseConfig() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const fbParam = params.get('fb');
+                    if (fbParam && fbParam.startsWith('https://')) {
+                        return { url: fbParam.replace(/\/+$/, ''), token: '' };
+                    }
+                    const saved = localStorage.getItem(FB_CONFIG_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.url) return parsed;
+                    }
+                } catch (e) {}
+                return { ...DEFAULT_FIREBASE_CONFIG };
+            }
+
+            function getGithubUrl() {
+                try {
+                    const saved = localStorage.getItem(GH_LINK_KEY);
+                    if (saved) return saved;
+                } catch (e) {}
+                if (window.location.hostname.endsWith('.github.io')) {
+                    return window.location.origin + window.location.pathname;
+                }
+                return DEFAULT_GITHUB_URL;
+            }
+
+            function buildFirebaseEndpoint(cfg) {
+                if (!cfg || !cfg.url || !cfg.url.startsWith('https://')) return null;
+                const cleanBase = cfg.url.replace(/\/+$/, '');
+                const authQ = cfg.token ? `?auth=${encodeURIComponent(cfg.token)}` : '';
+                return `${cleanBase}/super_dewa_v3.json${authQ}`;
+            }
+
+            async function pushStateToFirebase(silent = true) {
+                const cfg = getFirebaseConfig();
+                const endpoint = buildFirebaseEndpoint(cfg);
+                if (!endpoint) return false;
+                try {
+                    const res = await fetch(endpoint, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(state)
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    updateFirebaseBadge('connected');
+                    if (!silent) showToast('Data berhasil dikirim ke Firebase');
+                    return true;
+                } catch (err) {
+                    updateFirebaseBadge('error');
+                    if (!silent) showToast('Gagal sinkron ke Firebase: periksa URL/Rules');
+                    return false;
+                }
+            }
+
+            async function pullStateFromFirebase(silent = false) {
+                const cfg = getFirebaseConfig();
+                const endpoint = buildFirebaseEndpoint(cfg);
+                if (!endpoint) {
+                    if (!silent) showToast('Masukkan URL Firebase RTDB terlebih dahulu');
+                    return false;
+                }
+                try {
+                    const res = await fetch(endpoint);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const remote = await res.json();
+                    if (remote && Array.isArray(remote.personnel) && Array.isArray(remote.posts)) {
+                        state = remote;
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                        updateFirebaseBadge('connected');
+                        renderAllBadges();
+                        switchModule(activeModule);
+                        if (!silent) showToast('Data berhasil ditarik dari Firebase');
+                        return true;
+                    } else {
+                        updateFirebaseBadge('connected');
+                        if (!silent) showToast('Firebase kosong — gunakan Kirim ke Firebase untuk inisialisasi');
+                        return false;
+                    }
+                } catch (err) {
+                    updateFirebaseBadge('error');
+                    if (!silent) showToast('Gagal menarik data Firebase: periksa URL/CORS/Rules');
+                    return false;
+                }
+            }
+
+            function updateFirebaseBadge(status) {
+                const el = document.getElementById('fbStatusBadge');
+                if (!el) return;
+                if (status === 'connected') {
+                    el.className = 'badge badge-emerald';
+                    el.textContent = 'Firebase Tersinkron';
+                } else if (status === 'error') {
+                    el.className = 'badge badge-red';
+                    el.textContent = 'Gagal Sinkron';
+                } else {
+                    el.className = 'badge badge-blue';
+                    el.textContent = 'Mode Lokal';
+                }
+            }
+
+            let fbSyncDebounce = null;
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+                const cfg = getFirebaseConfig();
+                if (cfg && cfg.url && cfg.url.startsWith('https://')) {
+                    clearTimeout(fbSyncDebounce);
+                    fbSyncDebounce = setTimeout(() => pushStateToFirebase(true), 600);
+                }
+            }
+
+            function logAudit(aksi, target) {
+                const now = new Date();
+                const ts = now.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                state.auditLogs.unshift({
+                    waktu: ts,
+                    aktor: currentUser ? currentUser.nama : 'Tamu',
+                    peran: currentUser ? currentUser.roleLabel.toUpperCase() : 'PUBLIC',
+                    aksi,
+                    target
+                });
+                if (state.auditLogs.length > 50) state.auditLogs.pop();
+                saveState();
+            }
+
+            // Toast
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+            }
+
+            // Modal helpers
+            const modalBackdrop = document.getElementById('modalBackdrop');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            function openModal(title, html) {
+                modalTitle.textContent = title;
+                modalBody.innerHTML = html;
+                modalBackdrop.classList.remove('hidden');
+            }
+            function closeModal() {
+                modalBackdrop.classList.add('hidden');
+                modalBody.innerHTML = '';
+            }
+            document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+            // ==================== VIEW SWITCHING ====================
+            const publicView = document.getElementById('publicView');
+            const loginView = document.getElementById('loginView');
+            const appShell = document.getElementById('appShell');
+
+            function showPublic() {
+                document.getElementById('pubStatPersonel').textContent = state.personnel.length;
+                document.getElementById('pubStatPos').textContent = state.posts.length;
+                publicView.classList.remove('hidden');
+                loginView.classList.add('hidden');
+                appShell.classList.add('hidden');
+            }
+            function showLogin() {
+                publicView.classList.add('hidden');
+                loginView.classList.remove('hidden');
+                appShell.classList.add('hidden');
+                document.getElementById('loginError').classList.add('hidden');
+            }
+            function showApp() {
+                publicView.classList.add('hidden');
+                loginView.classList.add('hidden');
+                appShell.classList.remove('hidden');
+                applyUserProfile();
+                switchModule('command');
+            }
+
+            document.getElementById('btnOpenLoginTop').addEventListener('click', showLogin);
+            document.getElementById('btnOpenLoginHero').addEventListener('click', showLogin);
+            document.getElementById('btnBackToPublic').addEventListener('click', showPublic);
+            document.getElementById('btnScrollArch').addEventListener('click', () => {
+                document.getElementById('archSection').scrollIntoView({ behavior: 'smooth' });
+            });
+            document.getElementById('pubBrandLink').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Login Role Presets
+            document.querySelectorAll('.role-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.role-preset').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    const acc = ACCOUNTS[btn.dataset.preset];
+                    if (acc) {
+                        document.getElementById('loginEmail').value = acc.email;
+                        document.getElementById('loginPass').value = acc.pass;
+                    }
+                });
+            });
+
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+                const pass = document.getElementById('loginPass').value;
+                const matched = Object.values(ACCOUNTS).find(a => a.email === email && a.pass === pass);
+                const errEl = document.getElementById('loginError');
+                if (!matched) {
+                    errEl.textContent = 'Email atau kata sandi tidak valid. Pilih salah satu profil otorisasi di atas.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                errEl.classList.add('hidden');
+                currentUser = matched;
+                logAudit('LOGIN', `Masuk sebagai ${matched.roleLabel}`);
+                showToast(`Selamat datang, ${matched.nama}`);
+                showApp();
+            });
+
+            document.getElementById('btnLogout').addEventListener('click', () => {
+                logAudit('LOGOUT', 'Mengakhiri sesi dashboard');
+                currentUser = null;
+                showPublic();
+                showToast('Sesi ditutup dengan aman');
+            });
+
+            function applyUserProfile() {
+                if (!currentUser) return;
+                document.getElementById('userAvatar').textContent = currentUser.avatar;
+                document.getElementById('userNameDisplay').textContent = currentUser.nama;
+                document.getElementById('userRoleDisplay').textContent = currentUser.roleLabel;
+
+                // RBAC visibility hints
+                const isAdmin = currentUser.role === 'komandan';
+                const canAddDoc = currentUser.role === 'komandan' || currentUser.role === 'analis';
+                document.getElementById('btnAddPersonnel').classList.toggle('hidden', !isAdmin);
+                document.getElementById('btnAddDoc').classList.toggle('hidden', !canAddDoc);
+                document.getElementById('btnMapAddMode').classList.toggle('hidden', !isAdmin);
+                document.getElementById('btnAddMission').classList.toggle('hidden', !canAddDoc);
+                document.getElementById('persRoleHint').textContent = isAdmin
+                    ? 'Akses penuh: tambah, ubah, hapus, dan ekspor personel'
+                    : 'Mode baca: hubungi Komandan untuk perubahan data personel';
+            }
+
+            // ==================== SIDEBAR & MODULE NAVIGATION ====================
+            const sidebar = document.getElementById('sidebar');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            function toggleSidebar(open) {
+                sidebar.classList.toggle('open', open);
+                sidebarBackdrop.classList.toggle('open', open);
+            }
+            document.getElementById('btnMenuToggle').addEventListener('click', () => toggleSidebar(true));
+            sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+            document.getElementById('btnCloseSidebar').addEventListener('click', () => toggleSidebar(false));
+            document.getElementById('sidebarBrand').addEventListener('click', (e) => {
+                e.preventDefault();
+                switchModule('command');
+            });
+
+            const MODULE_META = {
+                command: ['Command Center', 'Ringkasan kesiapan & analitik strategis nasional'],
+                peta: ['Peta & Pos Strategis', 'Pemantauan geospasial 10 pos strategis utama Indonesia'],
+                personel: ['Personel & Struktur', 'Direktori personel aktif dan hierarki komando'],
+                operasi: ['Operasi & Laporan', 'Antrean laporan harian dan pelacakan misi berjalan'],
+                media: ['Media & Arsip', 'Repositori dokumen resmi dan briefing internal'],
+                notifikasi: ['Monitoring & Alert', 'Telemetri infrastruktur dan pusat peringatan'],
+                pengaturan: ['Pengaturan & Audit', 'Konfigurasi keamanan sistem dan jejak audit']
+            };
+
+            function switchModule(mod) {
+                activeModule = mod;
+                document.querySelectorAll('.module-view').forEach(v => v.classList.add('hidden'));
+                const target = document.getElementById('mod-' + mod);
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.module === mod);
+                });
+
+                const meta = MODULE_META[mod] || ['SUPER DEWA', ''];
+                document.getElementById('topbarTitle').textContent = meta[0];
+                document.getElementById('topbarSubtitle').textContent = meta[1];
+                toggleSidebar(false);
+
+                renderAllBadges();
+                if (mod === 'command') renderCommandCenter();
+                if (mod === 'peta') renderPetaModule();
+                if (mod === 'personel') renderPersonnelModule();
+                if (mod === 'operasi') renderOperasiModule();
+                if (mod === 'media') renderMediaModule();
+                if (mod === 'notifikasi') renderAlertsModule();
+                if (mod === 'pengaturan') renderSettingsModule();
+            }
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => switchModule(btn.dataset.module));
+            });
+            document.getElementById('btnQuickAlert').addEventListener('click', () => switchModule('notifikasi'));
+            document.getElementById('btnGoReportsFromDash').addEventListener('click', () => switchModule('operasi'));
+
+            function renderAllBadges() {
+                const unread = state.alerts.filter(a => !a.read).length;
+                document.getElementById('navUnreadCount').textContent = unread;
+                document.getElementById('navUnreadCount').classList.toggle('hidden', unread === 0);
+                document.getElementById('topAlertCount').textContent = unread;
+            }
+
+            // ==================== MODUL 1: COMMAND CENTER ====================
+            function renderCommandCenter() {
+                const activePers = state.personnel.filter(p => p.status === 'Aktif').length;
+                const onlinePosts = state.posts.filter(p => p.status !== 'Kritis').length;
+                const verifiedRep = state.reports.filter(r => r.status === 'Terverifikasi').length;
+                const unreadAlerts = state.alerts.filter(a => !a.read).length;
+
+                document.getElementById('kpiGrid').innerHTML = `
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span>Personel Aktif</span><span class="badge badge-emerald">Siap</span></div>
+                        <div class="kpi-val">${activePers}/${state.personnel.length}</div>
+                        <div class="kpi-meta">Tersebar di 4 divisi utama</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span>Pos Strategis</span><span class="badge badge-gold">Nasional</span></div>
+                        <div class="kpi-val">${onlinePosts}/${state.posts.length}</div>
+                        <div class="kpi-meta">Terhubung radar terpusat</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span>Laporan Terverifikasi</span><span class="badge badge-blue">Intel</span></div>
+                        <div class="kpi-val">${verifiedRep}/${state.reports.length}</div>
+                        <div class="kpi-meta">${state.reports.length - verifiedRep} menunggu peninjauan</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top"><span>Alert Aktif</span><span class="badge ${unreadAlerts > 0 ? 'badge-red' : 'badge-emerald'}">${unreadAlerts > 0 ? 'Tinjau' : 'Aman'}</span></div>
+                        <div class="kpi-val">${unreadAlerts}</div>
+                        <div class="kpi-meta">Pemantauan keamanan 24/7</div>
+                    </div>
+                `;
+
+                document.getElementById('dashRecentReports').innerHTML = state.reports.slice(0, 5).map(r => `
+                    <tr>
+                        <td class="td-mono">${r.id}</td>
+                        <td class="td-strong">${r.judul}</td>
+                        <td>${r.sektor}</td>
+                        <td><span class="badge ${prioBadge(r.prioritas)}">${r.prioritas}</span></td>
+                        <td><span class="badge ${statusBadge(r.status)}">${r.status}</span></td>
+                    </tr>
+                `).join('');
+
+                renderCharts();
+            }
+
+            const CHART_DATASETS = {
+                '6m': { labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], masuk: [18, 22, 19, 27, 24, 31], verif: [16, 21, 18, 25, 23, 28] },
+                '30d': { labels: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4'], masuk: [9, 12, 8, 14], verif: [8, 11, 8, 12] },
+                '7d': { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], masuk: [3, 5, 2, 4, 6, 3, 4], verif: [3, 4, 2, 4, 5, 3, 3] }
+            };
+
+            function renderCharts() {
+                if (typeof Chart === 'undefined') return;
+                const period = document.getElementById('chartPeriodSelect').value;
+                const ds = CHART_DATASETS[period] || CHART_DATASETS['6m'];
+
+                if (trendChartInstance) trendChartInstance.destroy();
+                trendChartInstance = new Chart(document.getElementById('trendChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ds.labels,
+                        datasets: [
+                            { label: 'Laporan Masuk', data: ds.masuk, borderColor: '#c8a45c', backgroundColor: 'rgba(200,164,92,0.14)', fill: true, tension: 0.35 },
+                            { label: 'Terverifikasi', data: ds.verif, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)', fill: true, tension: 0.35 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#a8b6c8', font: { family: 'JetBrains Mono', size: 11 } } } },
+                        scales: {
+                            x: { ticks: { color: '#68778d' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { beginAtZero: true, ticks: { color: '#68778d' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        }
+                    }
+                });
+
+                const divNames = ['Intelijen', 'Operasional', 'Cyber', 'Logistik'];
+                const divCounts = divNames.map(d => state.personnel.filter(p => p.divisi === d).length);
+
+                if (divisionChartInstance) divisionChartInstance.destroy();
+                divisionChartInstance = new Chart(document.getElementById('divisionChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: divNames,
+                        datasets: [{
+                            label: 'Jumlah Personel',
+                            data: divCounts,
+                            backgroundColor: ['rgba(200,164,92,0.75)', 'rgba(59,130,246,0.75)', 'rgba(16,185,129,0.75)', 'rgba(245,158,11,0.75)'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#a8b6c8' }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#68778d' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                        }
+                    }
+                });
+            }
+
+            document.getElementById('chartPeriodSelect').addEventListener('change', renderCharts);
+
+            // ==================== MODUL 2: PETA & POS STRATEGIS ====================
+            function renderPetaModule() {
+                const filter = document.getElementById('mapStatusFilter').value;
+                const visiblePosts = state.posts.filter(p => {
+                    if (currentUser && currentUser.role === 'operator' && p.sektor !== currentUser.sektor) return false;
+                    return filter === 'all' || p.status === filter;
+                });
+
+                if (typeof L !== 'undefined' && !leafletMap) {
+                    leafletMap = L.map('strategicMap', { zoomControl: true }).setView([-2.5, 117.9], 4);
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+                        attribution: 'Tiles &copy; Esri',
+                        maxZoom: 14
+                    }).addTo(leafletMap);
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+                        maxZoom: 14,
+                        opacity: 0.75
+                    }).addTo(leafletMap);
+                    leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+                    leafletMap.on('click', (e) => {
+                        if (!mapAddMode || !currentUser || currentUser.role !== 'komandan') return;
+                        openAddPostModal(e.latlng.lat, e.latlng.lng);
+                    });
+                }
+
+                if (leafletMap && leafletLayerGroup) {
+                    leafletLayerGroup.clearLayers();
+                    const showRadar = document.getElementById('toggleRadar')?.checked;
+                    const showRoutes = document.getElementById('toggleRoutes')?.checked;
+
+                    if (showRoutes && visiblePosts.length >= 2) {
+                        const corridors = [
+                            ['POS-02', 'POS-03', 'POS-01', 'POS-04', 'POS-05'],
+                            ['POS-01', 'POS-06', 'POS-07', 'POS-08', 'POS-09', 'POS-10']
+                        ];
+                        corridors.forEach(ids => {
+                            const coords = ids
+                                .map(id => visiblePosts.find(p => p.id === id))
+                                .filter(Boolean)
+                                .map(p => [p.lat, p.lng]);
+                            if (coords.length >= 2) {
+                                L.polyline(coords, {
+                                    color: '#c8a45c',
+                                    weight: 1.8,
+                                    opacity: 0.6,
+                                    dashArray: '6 6'
+                                }).addTo(leafletLayerGroup);
+                            }
+                        });
+                    }
+
+                    visiblePosts.forEach(post => {
+                        const color = post.status === 'Aktif' ? '#10b981' : post.status === 'Siaga' ? '#f59e0b' : '#ef4444';
+                        if (showRadar) {
+                            L.circle([post.lat, post.lng], {
+                                radius: 220000,
+                                color: color,
+                                weight: 1,
+                                fillColor: color,
+                                fillOpacity: 0.1
+                            }).addTo(leafletLayerGroup);
+                        }
+                        const marker = L.circleMarker([post.lat, post.lng], {
+                            radius: 8,
+                            fillColor: color,
+                            color: '#ffffff',
+                            weight: 1.5,
+                            fillOpacity: 0.92
+                        }).addTo(leafletLayerGroup);
+                        marker.bindPopup(`<strong>${post.nama}</strong><br>${post.sektor} • ${post.status}`);
+                        marker.on('click', () => {
+                            selectedPostId = post.id;
+                            renderPostDetail();
+                        });
+                    });
+                    setTimeout(() => leafletMap.invalidateSize(), 150);
+                }
+
+                if (!visiblePosts.some(p => p.id === selectedPostId) && visiblePosts.length > 0) {
+                    selectedPostId = visiblePosts[0].id;
+                }
+                renderPostDetail();
+
+                document.getElementById('postsTableBody').innerHTML = visiblePosts.map(p => `
+                    <tr>
+                        <td class="td-mono">${p.id}</td>
+                        <td class="td-strong">${p.nama}</td>
+                        <td>${p.sektor}</td>
+                        <td class="td-mono">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</td>
+                        <td class="td-mono">${p.uptime}</td>
+                        <td><span class="badge ${statusBadge(p.status)}">${p.status}</span></td>
+                        <td><button type="button" class="btn btn-ghost btn-sm" data-focus-post="${p.id}">Fokus</button></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="7" style="text-align:center;">Tidak ada pos sesuai filter.</td></tr>';
+
+                document.querySelectorAll('[data-focus-post]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const post = state.posts.find(x => x.id === btn.dataset.focusPost);
+                        if (post) {
+                            selectedPostId = post.id;
+                            renderPostDetail();
+                            if (leafletMap) leafletMap.setView([post.lat, post.lng], 7, { animate: true });
+                        }
+                    });
+                });
+            }
+
+            function renderPostDetail() {
+                const post = state.posts.find(p => p.id === selectedPostId) || state.posts[0];
+                if (!post) return;
+                const canChangeStatus = currentUser && (currentUser.role === 'komandan' || currentUser.role === 'analis');
+                document.getElementById('postDetailPanel').innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <strong style="font-family:var(--font-heading);font-size:1.15rem;color:var(--gold-light);">${post.nama}</strong>
+                        <span class="badge ${statusBadge(post.status)}">${post.status}</span>
+                    </div>
+                    <div class="detail-row"><span>ID POS</span><strong class="td-mono">${post.id}</strong></div>
+                    <div class="detail-row"><span>SEKTOR</span><span>${post.sektor}</span></div>
+                    <div class="detail-row"><span>KOMANDAN</span><span>${post.komandan}</span></div>
+                    <div class="detail-row"><span>PERSONEL</span><span class="td-mono">${post.personel} Personel</span></div>
+                    <div class="detail-row"><span>KOORDINAT</span><span class="td-mono">${post.lat.toFixed(4)}, ${post.lng.toFixed(4)}</span></div>
+                    <div class="detail-row"><span>UPTIME</span><span class="td-mono">${post.uptime}</span></div>
+                    ${canChangeStatus ? `
+                        <div class="form-group" style="margin-top:8px;margin-bottom:6px;">
+                            <label class="form-label" for="postStatusQuick">Ubah Status Kesiagaan Pos</label>
+                            <select id="postStatusQuick" class="select">
+                                <option value="Aktif" ${post.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                                <option value="Siaga" ${post.status === 'Siaga' ? 'selected' : ''}>Siaga</option>
+                                <option value="Kritis" ${post.status === 'Kritis' ? 'selected' : ''}>Kritis</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-gold btn-sm" id="btnDispatchPost" style="width:100%;">Kirim Perintah Taktis</button>
+                    ` : ''}
+                `;
+                const quickSel = document.getElementById('postStatusQuick');
+                if (quickSel) {
+                    quickSel.addEventListener('change', () => {
+                        post.status = quickSel.value;
+                        logAudit('UPDATE', `Status ${post.id} diubah ke ${post.status}`);
+                        saveState();
+                        renderPetaModule();
+                        showToast(`Status ${post.nama} diperbarui ke ${post.status}`);
+                    });
+                }
+                const dispatchBtn = document.getElementById('btnDispatchPost');
+                if (dispatchBtn) {
+                    dispatchBtn.addEventListener('click', () => openDispatchModal(post));
+                }
+            }
+            document.getElementById('mapStatusFilter').addEventListener('change', renderPetaModule);
+
+            // ==================== MODUL 3: PERSONEL & STRUKTUR ====================
+            document.querySelectorAll('[data-pers-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-pers-tab]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const isDir = btn.dataset.persTab === 'direktori';
+                    document.getElementById('persTabDirektori').classList.toggle('hidden', !isDir);
+                    document.getElementById('persTabStruktur').classList.toggle('hidden', isDir);
+                    if (!isDir) renderOrgChart();
+                });
+            });
+
+            function renderPersonnelModule() {
+                const q = document.getElementById('persSearch').value.trim().toLowerCase();
+                const div = document.getElementById('persDivFilter').value;
+                const st = document.getElementById('persStatusFilter').value;
+                const isAdmin = currentUser && currentUser.role === 'komandan';
+
+                const filtered = state.personnel.filter(p => {
+                    const matchQ = !q || p.nama.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.pangkat.toLowerCase().includes(q);
+                    const matchDiv = div === 'all' || p.divisi === div;
+                    const matchSt = st === 'all' || p.status === st;
+                    return matchQ && matchDiv && matchSt;
+                });
+
+                document.getElementById('personnelTableBody').innerHTML = filtered.map(p => `
+                    <tr>
+                        <td class="td-mono">${p.id}</td>
+                        <td class="td-strong">${p.nama}</td>
+                        <td>${p.pangkat}</td>
+                        <td>${p.divisi}</td>
+                        <td>${p.pos}</td>
+                        <td><span class="badge ${statusBadge(p.status)}">${p.status}</span></td>
+                        <td>
+                            ${isAdmin ? `
+                                <div class="action-row">
+                                    <button type="button" class="btn btn-ghost btn-sm" data-edit-pers="${p.id}">Edit</button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-del-pers="${p.id}">Hapus</button>
+                                </div>
+                            ` : '<span class="td-mono" style="color:var(--text-muted);">Baca Saja</span>'}
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="7" style="text-align:center;">Tidak ada data personel yang cocok.</td></tr>';
+
+                document.querySelectorAll('[data-edit-pers]').forEach(btn => {
+                    btn.addEventListener('click', () => openPersonnelModal(btn.dataset.editPers));
+                });
+                document.querySelectorAll('[data-del-pers]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = state.personnel.find(x => x.id === btn.dataset.delPers);
+                        if (!target) return;
+                        state.personnel = state.personnel.filter(x => x.id !== target.id);
+                        logAudit('DELETE', `Menghapus personel ${target.id} (${target.nama})`);
+                        saveState();
+                        renderPersonnelModule();
+                        showToast(`Personel ${target.nama} dihapus`);
+                    });
+                });
+            }
+
+            function openPersonnelModal(editId = null) {
+                const p = editId ? state.personnel.find(x => x.id === editId) : null;
+                openModal(p ? `Edit Personel ${p.id}` : 'Tambah Personel Baru', `
+                    <form id="persModalForm">
+                        <div class="form-group">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" id="pmNama" class="input" value="${p ? p.nama : ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pangkat</label>
+                            <input type="text" id="pmPangkat" class="input" value="${p ? p.pangkat : 'Kapten'}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Divisi</label>
+                            <select id="pmDivisi" class="select">
+                                ${['Intelijen', 'Operasional', 'Cyber', 'Logistik'].map(d => `<option value="${d}" ${p && p.divisi === d ? 'selected' : ''}>${d}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pos Penugasan</label>
+                            <input type="text" id="pmPos" class="input" value="${p ? p.pos : 'Pos Jakarta'}" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="pmStatus" class="select">
+                                ${['Aktif', 'Siaga', 'Cuti'].map(s => `<option value="${s}" ${p && p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Simpan Data</button>
+                    </form>
+                `);
+
+                document.getElementById('persModalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const payload = {
+                        nama: document.getElementById('pmNama').value.trim(),
+                        pangkat: document.getElementById('pmPangkat').value.trim(),
+                        divisi: document.getElementById('pmDivisi').value,
+                        pos: document.getElementById('pmPos').value.trim(),
+                        status: document.getElementById('pmStatus').value
+                    };
+                    if (p) {
+                        Object.assign(p, payload);
+                        logAudit('UPDATE', `Memperbarui personel ${p.id}`);
+                        showToast(`Data ${p.nama} diperbarui`);
+                    } else {
+                        const nextNum = state.personnel.length + 1;
+                        const newId = 'SD-' + String(nextNum).padStart(3, '0');
+                        state.personnel.push({ id: newId, ...payload });
+                        logAudit('CREATE', `Menambah personel ${newId} (${payload.nama})`);
+                        showToast(`Personel ${payload.nama} ditambahkan`);
+                    }
+                    saveState();
+                    closeModal();
+                    renderPersonnelModule();
+                });
+            }
+
+            document.getElementById('persSearch').addEventListener('input', renderPersonnelModule);
+            document.getElementById('persDivFilter').addEventListener('change', renderPersonnelModule);
+            document.getElementById('persStatusFilter').addEventListener('change', renderPersonnelModule);
+            document.getElementById('btnAddPersonnel').addEventListener('click', () => openPersonnelModal());
+
+            document.getElementById('btnExportCsv').addEventListener('click', () => {
+                const rows = [['ID', 'Nama', 'Pangkat', 'Divisi', 'Pos', 'Status'], ...state.personnel.map(p => [p.id, p.nama, p.pangkat, p.divisi, p.pos, p.status])];
+                const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+                downloadTextFile('direktori-personel-super-dewa.csv', csv, 'text/csv;charset=utf-8');
+                logAudit('EXPORT', 'Ekspor CSV Direktori Personel');
+            });
+
+            function renderOrgChart() {
+                const divs = ['Intelijen', 'Operasional', 'Cyber', 'Logistik'];
+                document.getElementById('orgChartContainer').innerHTML = `
+                    <div class="org-node" style="min-width:260px;">
+                        <strong>KOMANDAN PUSAT KOMANDO</strong>
+                        <span>Kol. Arjuna Pratama • Mandat Nasional</span>
+                    </div>
+                    <div class="org-branches">
+                        ${divs.map(d => {
+                            const count = state.personnel.filter(p => p.divisi === d).length;
+                            return `
+                                <div class="org-node ${selectedOrgDiv === d ? 'active' : ''}" data-org-div="${d}">
+                                    <strong>DIVISI ${d.toUpperCase()}</strong>
+                                    <span>${count} Personel Terdaftar</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                document.querySelectorAll('[data-org-div]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        selectedOrgDiv = el.dataset.orgDiv;
+                        renderOrgChart();
+                    });
+                });
+                const members = state.personnel.filter(p => p.divisi === selectedOrgDiv);
+                document.getElementById('orgDivisionDetail').innerHTML = `
+                    <div class="panel-title" style="margin-bottom:8px;">Anggota Divisi ${selectedOrgDiv} (${members.length})</div>
+                    <p style="color:var(--text-secondary);font-size:0.88rem;">
+                        ${members.map(m => `<strong>${m.nama}</strong> (${m.pangkat} • ${m.pos})`).join(' &nbsp;|&nbsp; ') || 'Belum ada personel terdaftar.'}
+                    </p>
+                `;
+            }
+
+            // ==================== MODUL 4: OPERASI & LAPORAN ====================
+            document.querySelectorAll('[data-op-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-op-tab]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const isLap = btn.dataset.opTab === 'laporan';
+                    document.getElementById('opTabLaporan').classList.toggle('hidden', !isLap);
+                    document.getElementById('opTabMisi').classList.toggle('hidden', isLap);
+                });
+            });
+
+            function renderOperasiModule() {
+                const stF = document.getElementById('repStatusFilter').value;
+                const prF = document.getElementById('repPrioFilter').value;
+                const canVerify = currentUser && (currentUser.role === 'komandan' || currentUser.role === 'analis');
+
+                const filtered = state.reports.filter(r => (stF === 'all' || r.status === stF) && (prF === 'all' || r.prioritas === prF));
+                document.getElementById('reportsTableBody').innerHTML = filtered.map(r => `
+                    <tr>
+                        <td class="td-mono">${r.id}</td>
+                        <td class="td-strong">${r.judul}</td>
+                        <td>${r.sektor}</td>
+                        <td>${r.pelapor}</td>
+                        <td><span class="badge ${prioBadge(r.prioritas)}">${r.prioritas}</span></td>
+                        <td><span class="badge ${statusBadge(r.status)}">${r.status}</span></td>
+                        <td>
+                            <div class="action-row">
+                                ${canVerify && r.status === 'Menunggu' ? `
+                                    <button type="button" class="btn btn-outline btn-sm" data-verify-rep="${r.id}">Verifikasi</button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-reject-rep="${r.id}">Tolak</button>
+                                ` : `<button type="button" class="btn btn-ghost btn-sm" data-view-rep="${r.id}">Detail</button>`}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="7" style="text-align:center;">Tidak ada laporan sesuai filter.</td></tr>';
+
+                document.querySelectorAll('[data-verify-rep]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const r = state.reports.find(x => x.id === btn.dataset.verifyRep);
+                        if (r) {
+                            r.status = 'Terverifikasi';
+                            logAudit('VERIFY', `Memverifikasi laporan ${r.id}`);
+                            saveState();
+                            renderOperasiModule();
+                            showToast(`Laporan ${r.id} terverifikasi`);
+                        }
+                    });
+                });
+                document.querySelectorAll('[data-reject-rep]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const r = state.reports.find(x => x.id === btn.dataset.rejectRep);
+                        if (r) {
+                            r.status = 'Ditolak';
+                            logAudit('REJECT', `Menolak laporan ${r.id}`);
+                            saveState();
+                            renderOperasiModule();
+                            showToast(`Laporan ${r.id} ditolak`);
+                        }
+                    });
+                });
+                document.querySelectorAll('[data-view-rep]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const r = state.reports.find(x => x.id === btn.dataset.viewRep);
+                        if (!r) return;
+                        openModal(`Detail Laporan ${r.id}`, `
+                            <div class="detail-row"><span>JUDUL</span><strong>${r.judul}</strong></div>
+                            <div class="detail-row"><span>SEKTOR</span><span>${r.sektor}</span></div>
+                            <div class="detail-row"><span>PELAPOR</span><span>${r.pelapor}</span></div>
+                            <div class="detail-row"><span>TANGGAL</span><span class="td-mono">${r.tanggal}</span></div>
+                            <div class="detail-row"><span>STATUS</span><span class="badge ${statusBadge(r.status)}">${r.status}</span></div>
+                            <p style="margin-top:14px;color:var(--text-secondary);font-size:0.9rem;">${r.ringkasan}</p>
+                            ${r.lampiranNama ? `<div style="margin-top:12px;padding:10px;border:1px solid var(--border-default);border-radius:8px;">
+                                <div class="form-label" style="margin-bottom:6px;">Lampiran: ${r.lampiranNama}</div>
+                                ${r.lampiranDataUrl && r.lampiranDataUrl.startsWith('data:image/') ? `<img src="${r.lampiranDataUrl}" alt="Lampiran bukti" style="max-width:100%;border-radius:6px;max-height:220px;object-fit:contain;">` : `<span class="panel-sub">Berkas terlampir siap ditinjau</span>`}
+                            </div>` : ''}
+                        `);
+                    });
+                });
+
+                const canEditMission = currentUser && (currentUser.role === 'komandan' || currentUser.role === 'analis');
+                const isAdmin = currentUser && currentUser.role === 'komandan';
+                document.getElementById('operationsTableBody').innerHTML = state.operations.map(op => `
+                    <tr>
+                        <td class="td-mono">${op.id}</td>
+                        <td class="td-strong">${op.nama}</td>
+                        <td>${op.lokasi}</td>
+                        <td class="td-mono">${op.jadwal}</td>
+                        <td style="min-width:150px;">
+                            ${canEditMission ? `
+                                <input type="range" min="0" max="100" step="5" value="${op.progress}" class="progress-slider" data-op-progress="${op.id}">
+                            ` : `<div class="progress-track"><div class="progress-fill" style="width:${op.progress}%"></div></div>`}
+                            <span class="td-mono" style="font-size:0.72rem;margin-left:6px;">${op.progress}%</span>
+                        </td>
+                        <td><span class="badge ${op.status === 'Selesai' ? 'badge-emerald' : 'badge-gold'}">${op.status}</span></td>
+                        <td>
+                            ${isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-del-op="${op.id}">Hapus</button>` : '<span class="td-mono" style="color:var(--text-muted);">-</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+
+                document.querySelectorAll('[data-op-progress]').forEach(slider => {
+                    slider.addEventListener('change', () => {
+                        const op = state.operations.find(x => x.id === slider.dataset.opProgress);
+                        if (!op) return;
+                        op.progress = Number(slider.value);
+                        op.status = op.progress >= 100 ? 'Selesai' : 'Berjalan';
+                        logAudit('UPDATE', `Progres misi ${op.id} diubah ke ${op.progress}%`);
+                        saveState();
+                        renderOperasiModule();
+                        showToast(`Progres ${op.nama}: ${op.progress}%`);
+                    });
+                });
+                document.querySelectorAll('[data-del-op]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const op = state.operations.find(x => x.id === btn.dataset.delOp);
+                        if (!op) return;
+                        state.operations = state.operations.filter(x => x.id !== op.id);
+                        logAudit('DELETE', `Menghapus misi ${op.id}`);
+                        saveState();
+                        renderOperasiModule();
+                        showToast(`Misi ${op.nama} dihapus`);
+                    });
+                });
+            }
+
+            document.getElementById('repStatusFilter').addEventListener('change', renderOperasiModule);
+            document.getElementById('repPrioFilter').addEventListener('change', renderOperasiModule);
+            document.getElementById('btnAddReport').addEventListener('click', () => {
+                openModal('Buat Laporan Operasional Baru', `
+                    <form id="reportModalForm">
+                        <div class="form-group">
+                            <label class="form-label">Judul Laporan</label>
+                            <input type="text" id="rmJudul" class="input" required placeholder="Contoh: Patroli Sektor Utara">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sektor</label>
+                            <select id="rmSektor" class="select">
+                                <option>Sektor Jawa</option>
+                                <option>Sektor Sumatera</option>
+                                <option>Sektor Kalimantan</option>
+                                <option>Sektor Sulawesi</option>
+                                <option>Sektor Maluku</option>
+                                <option>Sektor Papua</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prioritas</label>
+                            <select id="rmPrio" class="select">
+                                <option value="Tinggi">Tinggi</option>
+                                <option value="Sedang" selected>Sedang</option>
+                                <option value="Rendah">Rendah</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ringkasan Laporan</label>
+                            <textarea id="rmRingkasan" class="textarea" required placeholder="Uraikan temuan lapangan..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Lampiran Bukti (Gambar / PDF / DOCX, opsional)</label>
+                            <input type="file" id="rmFile" class="input" accept="image/*,.pdf,.docx">
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Kirim Laporan</button>
+                    </form>
+                `);
+                document.getElementById('reportModalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fileInput = document.getElementById('rmFile');
+                    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+                    const finalizeReport = (dataUrl = '') => {
+                        const newRep = {
+                            id: 'LAP-' + (101 + state.reports.length),
+                            judul: document.getElementById('rmJudul').value.trim(),
+                            sektor: document.getElementById('rmSektor').value,
+                            pelapor: currentUser ? currentUser.nama : 'Operator',
+                            prioritas: document.getElementById('rmPrio').value,
+                            status: 'Menunggu',
+                            ringkasan: document.getElementById('rmRingkasan').value.trim(),
+                            tanggal: new Date().toISOString().slice(0, 10),
+                            lampiranNama: file ? file.name : '',
+                            lampiranDataUrl: dataUrl
+                        };
+                        state.reports.unshift(newRep);
+                        logAudit('CREATE', `Mengirim laporan ${newRep.id}`);
+                        saveState();
+                        closeModal();
+                        renderOperasiModule();
+                        showToast(`Laporan ${newRep.id} berhasil dikirim`);
+                    };
+                    if (file && file.type.startsWith('image/') && file.size < 1200000) {
+                        const reader = new FileReader();
+                        reader.onload = () => finalizeReport(String(reader.result || ''));
+                        reader.readAsDataURL(file);
+                    } else {
+                        finalizeReport('');
+                    }
+                });
+            });
+
+            // ==================== MODUL 5: MEDIA & ARSIP ====================
+            function renderMediaModule() {
+                const cat = document.getElementById('docCatFilter').value;
+                const isAdmin = currentUser && currentUser.role === 'komandan';
+                const docs = state.documents.filter(d => cat === 'all' || d.kategori === cat);
+
+                document.getElementById('docsTableBody').innerHTML = docs.map(d => `
+                    <tr>
+                        <td class="td-mono">${d.id}</td>
+                        <td class="td-strong">${d.judul}</td>
+                        <td><span class="badge badge-gold">${d.kategori}</span></td>
+                        <td class="td-mono">${d.ukuran}</td>
+                        <td>${d.uploader}</td>
+                        <td>
+                            <div class="action-row">
+                                <button type="button" class="btn btn-outline btn-sm" data-dl-doc="${d.id}">Unduh</button>
+                                ${isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-del-doc="${d.id}">Hapus</button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;">Tidak ada dokumen di kategori ini.</td></tr>';
+
+                document.querySelectorAll('[data-dl-doc]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.documents.find(x => x.id === btn.dataset.dlDoc);
+                        if (!doc) return;
+                        downloadTextFile(`${doc.id.toLowerCase()}.txt`, `${doc.judul}\nKategori: ${doc.kategori}\nDiunggah oleh: ${doc.uploader}\nSistem Pertahanan Strategis Nasional SUPER DEWA v2.0`, 'text/plain;charset=utf-8');
+                        logAudit('DOWNLOAD', `Mengunduh dokumen ${doc.id}`);
+                    });
+                });
+                document.querySelectorAll('[data-del-doc]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.documents.find(x => x.id === btn.dataset.delDoc);
+                        if (!doc) return;
+                        state.documents = state.documents.filter(x => x.id !== doc.id);
+                        logAudit('DELETE', `Menghapus dokumen ${doc.id}`);
+                        saveState();
+                        renderMediaModule();
+                        showToast(`Dokumen ${doc.id} dihapus`);
+                    });
+                });
+
+                document.getElementById('newsGrid').innerHTML = state.news.map(n => `
+                    <div class="info-card">
+                        <span class="badge badge-blue" style="margin-bottom:8px;">${n.tanggal}</span>
+                        <h3>${n.judul}</h3>
+                        <p>${n.ringkasan}</p>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('docCatFilter').addEventListener('change', renderMediaModule);
+            document.getElementById('btnAddDoc').addEventListener('click', () => {
+                openModal('Tambah Dokumen Arsip', `
+                    <form id="docModalForm">
+                        <div class="form-group">
+                            <label class="form-label">Judul Dokumen</label>
+                            <input type="text" id="dmJudul" class="input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kategori</label>
+                            <select id="dmKat" class="select">
+                                <option>Panduan</option>
+                                <option>Template</option>
+                                <option>Arsip</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Simpan Dokumen</button>
+                    </form>
+                `);
+                document.getElementById('docModalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const doc = {
+                        id: 'DOC-' + String(state.documents.length + 1).padStart(2, '0'),
+                        judul: document.getElementById('dmJudul').value.trim(),
+                        kategori: document.getElementById('dmKat').value,
+                        ukuran: '1.2 MB',
+                        uploader: currentUser ? currentUser.nama : 'Admin'
+                    };
+                    state.documents.unshift(doc);
+                    logAudit('CREATE', `Menambah dokumen ${doc.id}`);
+                    saveState();
+                    closeModal();
+                    renderMediaModule();
+                    showToast(`Dokumen ${doc.id} ditambahkan`);
+                });
+            });
+
+            // ==================== MODUL 6: MONITORING & ALERT ====================
+            function renderAlertsModule() {
+                const lvl = document.getElementById('alertLevelFilter').value;
+                const list = state.alerts.filter(a => lvl === 'all' || a.level === lvl);
+                document.getElementById('alertsList').innerHTML = list.map(a => `
+                    <div class="alert-item ${a.level.toLowerCase()} ${a.read ? 'read' : ''}">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                                <span class="badge ${prioBadge(a.level === 'Kritis' ? 'Tinggi' : a.level === 'Peringatan' ? 'Sedang' : 'Rendah')}">${a.level}</span>
+                                <strong>${a.judul}</strong>
+                                <span class="td-mono" style="color:var(--text-muted);">${a.waktu}</span>
+                            </div>
+                            <p style="color:var(--text-secondary);font-size:0.86rem;">${a.pesan}</p>
+                        </div>
+                        ${!a.read ? `<button type="button" class="btn btn-ghost btn-sm" data-read-alert="${a.id}">Tandai Dibaca</button>` : '<span class="td-mono" style="color:var(--text-muted);">Dibaca</span>'}
+                    </div>
+                `).join('') || '<p style="color:var(--text-muted);text-align:center;padding:20px;">Tidak ada peringatan.</p>';
+
+                document.querySelectorAll('[data-read-alert]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const a = state.alerts.find(x => x.id === btn.dataset.readAlert);
+                        if (a) {
+                            a.read = true;
+                            saveState();
+                            renderAllBadges();
+                            renderAlertsModule();
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('alertLevelFilter').addEventListener('change', renderAlertsModule);
+            document.getElementById('btnMarkAllRead').addEventListener('click', () => {
+                state.alerts.forEach(a => { a.read = true; });
+                saveState();
+                renderAllBadges();
+                renderAlertsModule();
+                showToast('Semua peringatan ditandai dibaca');
+            });
+
+            // ==================== MODUL 7: PENGATURAN & AUDIT LOG ====================
+            function renderSettingsModule() {
+                const isAdmin = currentUser && currentUser.role === 'komandan';
+                document.getElementById('settingsRestricted').classList.toggle('hidden', isAdmin);
+                document.getElementById('settingsContent').classList.toggle('hidden', !isAdmin);
+                if (!isAdmin) return;
+
+                const items = [
+                    { key: 'enkripsi256', title: 'Enkripsi End-to-End AES-256', desc: 'Enkripsi wajib untuk seluruh lalu lintas laporan dan arsip' },
+                    { key: 'wajib2fa', title: 'Autentikasi Dua Faktor (2FA)', desc: 'Wajibkan verifikasi token tambahan saat login komando' },
+                    { key: 'notifEmail', title: 'Notifikasi Peringatan Kritis', desc: 'Kirim notifikasi instan saat muncul insiden prioritas tinggi' },
+                    { key: 'modeSiaga', title: 'Mode Siaga Nasional', desc: 'Perketat interval pemindaian pos strategis menjadi 10 detik' }
+                ];
+
+                document.getElementById('settingsToggles').innerHTML = items.map(it => `
+                    <div class="setting-row">
+                        <div>
+                            <strong style="display:block;font-size:0.95rem;">${it.title}</strong>
+                            <span style="font-size:0.82rem;color:var(--text-muted);">${it.desc}</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" data-setting-key="${it.key}" ${state.settings[it.key] ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('[data-setting-key]').forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        const k = cb.dataset.settingKey;
+                        state.settings[k] = cb.checked;
+                        logAudit('CONFIG', `Pengaturan ${k} diubah ke ${cb.checked ? 'AKTIF' : 'NONAKTIF'}`);
+                        saveState();
+                        renderAuditTable();
+                        showToast(`Pengaturan ${k} diperbarui`);
+                    });
+                });
+
+                const cfg = getFirebaseConfig();
+                const urlEl = document.getElementById('fbDbUrl');
+                const tokEl = document.getElementById('fbAuthToken');
+                if (urlEl) urlEl.value = cfg.url || '';
+                if (tokEl) tokEl.value = cfg.token || '';
+                updateFirebaseBadge(cfg.url ? 'connected' : 'local');
+                renderAuditTable();
+            }
+
+            function renderAuditTable() {
+                document.getElementById('auditTableBody').innerHTML = state.auditLogs.map(l => `
+                    <tr>
+                        <td class="td-mono">${l.waktu}</td>
+                        <td class="td-strong">${l.aktor}</td>
+                        <td><span class="badge badge-gold">${l.peran}</span></td>
+                        <td class="td-mono">${l.aksi}</td>
+                        <td>${l.target}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('btnResetState').addEventListener('click', () => {
+                state = getDefaultState();
+                logAudit('RESET', 'Mengembalikan data awal sistem');
+                saveState();
+                renderSettingsModule();
+                renderAllBadges();
+                showToast('Seluruh data berhasil direset ke kondisi awal');
+            });
+
+            // Utilities
+            function statusBadge(s) {
+                if (s === 'Aktif' || s === 'Terverifikasi' || s === 'Selesai') return 'badge-emerald';
+                if (s === 'Siaga' || s === 'Menunggu') return 'badge-amber';
+                if (s === 'Kritis' || s === 'Ditolak') return 'badge-red';
+                return 'badge-blue';
+            }
+            function prioBadge(p) {
+                if (p === 'Tinggi') return 'badge-red';
+                if (p === 'Sedang') return 'badge-amber';
+                return 'badge-emerald';
+            }
+            function downloadTextFile(filename, content, mime) {
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Mengunduh: ${filename}`);
+            }
+
+            document.getElementById('toggleRadar').addEventListener('change', renderPetaModule);
+            document.getElementById('toggleRoutes').addEventListener('change', renderPetaModule);
+
+            function openDispatchModal(post) {
+                openModal(`Perintah Taktis → ${post.nama}`, `
+                    <form id="dispatchForm">
+                        <div class="form-group">
+                            <label class="form-label">Tingkat Prioritas</label>
+                            <select id="dpLevel" class="select">
+                                <option value="Kritis">Kritis (Segera)</option>
+                                <option value="Peringatan" selected>Peringatan (Siaga)</option>
+                                <option value="Info">Info (Rutin)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Isi Instruksi Komando</label>
+                            <textarea id="dpMessage" class="textarea" required placeholder="Contoh: Tingkatkan patroli radar sektor utara selama 6 jam ke depan."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Kirim Perintah ke Pos</button>
+                    </form>
+                `);
+                document.getElementById('dispatchForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const level = document.getElementById('dpLevel').value;
+                    const pesan = document.getElementById('dpMessage').value.trim();
+                    const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    state.alerts.unshift({
+                        id: 'ALT-' + String(state.alerts.length + 1).padStart(2, '0'),
+                        level,
+                        judul: `Perintah Taktis ke ${post.nama}`,
+                        waktu: nowStr,
+                        pesan: `${pesan} (Dikirim oleh ${currentUser ? currentUser.nama : 'Komando'})`,
+                        read: false
+                    });
+                    logAudit('DISPATCH', `Perintah ${level} ke ${post.id}`);
+                    saveState();
+                    renderAllBadges();
+                    closeModal();
+                    showToast(`Perintah taktis terkirim ke ${post.nama}`);
+                });
+            }
+
+            // === CETAK LAPORAN RESMI (PRINT / PDF) ===
+            document.getElementById('btnPrintReports').addEventListener('click', () => {
+                const stF = document.getElementById('repStatusFilter').value;
+                const prF = document.getElementById('repPrioFilter').value;
+                const filtered = state.reports.filter(r => (stF === 'all' || r.status === stF) && (prF === 'all' || r.prioritas === prF));
+                const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+                document.getElementById('printSheet').innerHTML = `
+                    <h1>PUSAT KOMANDO SUPER DEWA</h1>
+                    <div class="print-meta">
+                        <strong>REKAPITULASI LAPORAN OPERASIONAL STRATEGIS</strong><br>
+                        Dicetak: ${nowStr} &nbsp;|&nbsp; Otorisasi: ${currentUser ? currentUser.nama + ' (' + currentUser.roleLabel + ')' : 'Komando'}
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>Kode</th><th>Tanggal</th><th>Judul Laporan</th><th>Sektor</th><th>Pelapor</th><th>Prioritas</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            ${filtered.map(r => `
+                                <tr>
+                                    <td>${r.id}</td>
+                                    <td>${r.tanggal}</td>
+                                    <td><strong>${r.judul}</strong><br><small>${r.ringkasan}</small></td>
+                                    <td>${r.sektor}</td>
+                                    <td>${r.pelapor}</td>
+                                    <td>${r.prioritas}</td>
+                                    <td>${r.status}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div class="print-sign">
+                        <div style="text-align:center;">
+                            <div>Mengetahui,</div>
+                            <div style="height:48px;"></div>
+                            <strong>${currentUser ? currentUser.nama : 'Komandan Pusat Komando'}</strong>
+                            <div>${currentUser ? currentUser.roleLabel : 'SUPER DEWA'}</div>
+                        </div>
+                    </div>
+                `;
+                logAudit('PRINT', `Cetak PDF ${filtered.length} laporan operasional`);
+                window.print();
+            });
+
+            // === REFRESH TELEMETRI LIVE ===
+            document.getElementById('btnRefreshTelemetry').addEventListener('click', () => {
+                const lat = Math.floor(Math.random() * 14) + 12;
+                const uptime = (99.90 + Math.random() * 0.09).toFixed(2);
+                const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const upEl = document.getElementById('telUptime');
+                const latEl = document.getElementById('telLatency');
+                if (upEl) upEl.textContent = uptime + '%';
+                if (latEl) latEl.textContent = `Latensi rata-rata ${lat} ms • Sinkron ${nowTime}`;
+                state.alerts.unshift({
+                    id: 'ALT-' + String(state.alerts.length + 1).padStart(2, '0'),
+                    level: 'Info',
+                    judul: 'Pemindaian Telemetri Manual Selesai',
+                    waktu: `Hari ini • ${nowTime}`,
+                    pesan: `Seluruh ${state.posts.length} pos merespons dengan latensi rata-rata ${lat} ms dan uptime ${uptime}%.`,
+                    read: false
+                });
+                saveState();
+                renderAllBadges();
+                renderAlertsModule();
+                showToast(`Telemetri diperbarui (${lat} ms)`);
+            });
+
+            // === PENCARIAN GLOBAL (CTRL+K) ===
+            function openGlobalSearch() {
+                if (!currentUser) return;
+                openModal('Pencarian Global Komando (Ctrl+K)', `
+                    <input type="search" id="globalSearchInput" class="input" placeholder="Ketik nama personel, pos, laporan, atau dokumen..." autofocus>
+                    <div id="globalSearchResults" class="search-result-list"></div>
+                `);
+                const input = document.getElementById('globalSearchInput');
+                const box = document.getElementById('globalSearchResults');
+
+                function runSearch() {
+                    const q = input.value.trim().toLowerCase();
+                    const results = [];
+                    state.personnel.forEach(p => {
+                        if (!q || p.nama.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.divisi.toLowerCase().includes(q)) {
+                            results.push({ type: 'Personel', label: `${p.nama} (${p.id})`, sub: `${p.divisi} • ${p.pos}`, mod: 'personel' });
+                        }
+                    });
+                    state.posts.forEach(p => {
+                        if (!q || p.nama.toLowerCase().includes(q) || p.sektor.toLowerCase().includes(q)) {
+                            results.push({ type: 'Pos', label: p.nama, sub: `${p.sektor} • ${p.status}`, mod: 'peta', postId: p.id });
+                        }
+                    });
+                    state.reports.forEach(r => {
+                        if (!q || r.judul.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) {
+                            results.push({ type: 'Laporan', label: `${r.id} — ${r.judul}`, sub: `${r.sektor} • ${r.status}`, mod: 'operasi' });
+                        }
+                    });
+                    state.documents.forEach(d => {
+                        if (!q || d.judul.toLowerCase().includes(q)) {
+                            results.push({ type: 'Dokumen', label: d.judul, sub: `${d.kategori} • ${d.ukuran}`, mod: 'media' });
+                        }
+                    });
+
+                    box.innerHTML = results.slice(0, 10).map((item, idx) => `
+                        <button type="button" class="search-result-item" data-sr-idx="${idx}">
+                            <div>
+                                <strong style="display:block;font-size:0.88rem;">${item.label}</strong>
+                                <span class="td-mono" style="color:var(--text-muted);font-size:0.72rem;">${item.sub}</span>
+                            </div>
+                            <span class="badge badge-gold">${item.type}</span>
+                        </button>
+                    `).join('') || '<p style="color:var(--text-muted);text-align:center;padding:16px;">Tidak ditemukan hasil yang cocok.</p>';
+
+                    box.querySelectorAll('[data-sr-idx]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const picked = results[Number(btn.dataset.srIdx)];
+                            closeModal();
+                            if (picked.postId) selectedPostId = picked.postId;
+                            switchModule(picked.mod);
+                            if (picked.postId && leafletMap) {
+                                const post = state.posts.find(x => x.id === picked.postId);
+                                if (post) setTimeout(() => leafletMap.setView([post.lat, post.lng], 7, { animate: true }), 200);
+                            }
+                        });
+                    });
+                }
+
+                input.addEventListener('input', runSearch);
+                runSearch();
+                setTimeout(() => input.focus(), 50);
+            }
+
+            document.getElementById('btnGlobalSearch').addEventListener('click', openGlobalSearch);
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    openGlobalSearch();
+                } else if (e.key === 'Escape') {
+                    closeModal();
+                    toggleSidebar(false);
+                }
+            });
+
+            // === MODE TAMBAH POS DI PETA ===
+            const btnMapAddMode = document.getElementById('btnMapAddMode');
+            btnMapAddMode.addEventListener('click', () => {
+                mapAddMode = !mapAddMode;
+                btnMapAddMode.classList.toggle('btn-gold', mapAddMode);
+                btnMapAddMode.classList.toggle('btn-outline', !mapAddMode);
+                btnMapAddMode.textContent = mapAddMode ? 'Klik Lokasi di Peta (Aktif)' : '+ Tambah Pos di Peta';
+                showToast(mapAddMode ? 'Klik titik mana saja di peta untuk menambah pos baru' : 'Mode tambah pos dinonaktifkan');
+            });
+
+            function openAddPostModal(lat, lng) {
+                openModal('Daftarkan Pos Strategis Baru', `
+                    <form id="addPostForm">
+                        <div class="form-group">
+                            <label class="form-label">Nama Pos</label>
+                            <input type="text" id="npNama" class="input" required placeholder="Contoh: Pos Perbatasan Natuna">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sektor</label>
+                            <select id="npSektor" class="select">
+                                <option>Sektor Sumatera</option>
+                                <option>Sektor Jawa</option>
+                                <option>Sektor Kalimantan</option>
+                                <option>Sektor Sulawesi</option>
+                                <option>Sektor Bali-Nusra</option>
+                                <option>Sektor Maluku</option>
+                                <option>Sektor Papua</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Komandan Pos</label>
+                            <input type="text" id="npKomandan" class="input" required value="Kapt. Satria Wibowo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Koordinat Otomatis (Lat, Lng)</label>
+                            <input type="text" class="input td-mono" value="${lat.toFixed(4)}, ${lng.toFixed(4)}" readonly>
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Simpan Pos ke Peta</button>
+                    </form>
+                `);
+                document.getElementById('addPostForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const newPost = {
+                        id: 'POS-' + String(state.posts.length + 1).padStart(2, '0'),
+                        nama: document.getElementById('npNama').value.trim(),
+                        sektor: document.getElementById('npSektor').value,
+                        lat: Number(lat.toFixed(4)),
+                        lng: Number(lng.toFixed(4)),
+                        komandan: document.getElementById('npKomandan').value.trim(),
+                        personel: 20,
+                        uptime: '100%',
+                        status: 'Aktif'
+                    };
+                    state.posts.push(newPost);
+                    selectedPostId = newPost.id;
+                    mapAddMode = false;
+                    btnMapAddMode.classList.remove('btn-gold');
+                    btnMapAddMode.classList.add('btn-outline');
+                    btnMapAddMode.textContent = '+ Tambah Pos di Peta';
+                    logAudit('CREATE', `Menambah pos baru ${newPost.id} (${newPost.nama})`);
+                    saveState();
+                    closeModal();
+                    renderPetaModule();
+                    showToast(`Pos ${newPost.nama} ditambahkan ke peta`);
+                });
+            }
+
+            // === TAMBAH MISI BARU ===
+            document.getElementById('btnAddMission').addEventListener('click', () => {
+                openModal('Tambah Misi & Agenda Baru', `
+                    <form id="missionModalForm">
+                        <div class="form-group">
+                            <label class="form-label">Nama Misi</label>
+                            <input type="text" id="mmNama" class="input" required placeholder="Contoh: Patroli Maritim Laut Sulawesi">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Lokasi / Sektor</label>
+                            <input type="text" id="mmLokasi" class="input" required placeholder="Contoh: Sektor Sulawesi Utara">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jadwal Pelaksanaan</label>
+                            <input type="text" id="mmJadwal" class="input" required value="15–22 Des 2026">
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width:100%;">Simpan Misi</button>
+                    </form>
+                `);
+                document.getElementById('missionModalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const op = {
+                        id: 'OP-' + String(state.operations.length + 1).padStart(2, '0'),
+                        nama: document.getElementById('mmNama').value.trim(),
+                        lokasi: document.getElementById('mmLokasi').value.trim(),
+                        jadwal: document.getElementById('mmJadwal').value.trim(),
+                        progress: 10,
+                        status: 'Berjalan'
+                    };
+                    state.operations.unshift(op);
+                    logAudit('CREATE', `Menambah misi ${op.id}`);
+                    saveState();
+                    closeModal();
+                    renderOperasiModule();
+                    showToast(`Misi ${op.nama} ditambahkan`);
+                });
+            });
+
+            // === MEDIA TABS & SISTEM KOMPRESI PDF / WORD (.DOCX) ===
+            document.querySelectorAll('[data-media-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-media-tab]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const isArsip = btn.dataset.mediaTab === 'arsip';
+                    document.getElementById('mediaTabArsip').classList.toggle('hidden', !isArsip);
+                    document.getElementById('mediaTabKompresi').classList.toggle('hidden', isArsip);
+                });
+            });
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(2) + ' MB';
+            }
+
+            function applyGrayscaleFilter(ctx, width, height) {
+                const imgData = ctx.getImageData(0, 0, width, height);
+                const d = imgData.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    let luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    // Sedikit boost kontras agar teks hasil scan tetap tajam
+                    luma = Math.max(0, Math.min(255, (luma - 128) * 1.12 + 128));
+                    d[i] = d[i + 1] = d[i + 2] = luma;
+                }
+                ctx.putImageData(imgData, 0, 0);
+            }
+
+            async function compressImageBlob(uint8, mime, quality, forceJpeg = false, grayscale = false) {
+                return new Promise((resolve) => {
+                    const blob = new Blob([uint8], { type: mime });
+                    const url = URL.createObjectURL(blob);
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = quality <= 0.3 ? 720 : quality <= 0.5 ? 960 : quality <= 0.7 ? 1280 : 1600;
+                        let w = img.naturalWidth;
+                        let h = img.naturalHeight;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.max(1, Math.round(w * ratio));
+                            h = Math.max(1, Math.round(h * ratio));
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        const outMime = (forceJpeg || mime !== 'image/png') ? 'image/jpeg' : 'image/png';
+                        if (outMime === 'image/jpeg') {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
+                        }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        if (grayscale) applyGrayscaleFilter(ctx, w, h);
+                        URL.revokeObjectURL(url);
+                        const jpegQ = quality <= 0.3 ? 0.32 : quality;
+                        canvas.toBlob(async (outBlob) => {
+                            if (!outBlob || outBlob.size >= uint8.byteLength) {
+                                resolve({ bytes: uint8, convertedToJpg: false });
+                            } else {
+                                resolve({ bytes: new Uint8Array(await outBlob.arrayBuffer()), convertedToJpg: forceJpeg && mime === 'image/png' });
+                            }
+                        }, outMime, outMime === 'image/jpeg' ? jpegQ : undefined);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        resolve({ bytes: uint8, convertedToJpg: false });
+                    };
+                    img.src = url;
+                });
+            }
+
+            async function handleCompressFile(file) {
+                if (!file) return;
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (ext !== 'pdf' && ext !== 'docx') {
+                    showToast('Format didukung hanya .pdf atau .docx');
+                    return;
+                }
+                const quality = parseFloat(document.getElementById('compressLevel').value);
+                const isExtreme = quality <= 0.3;
+                const useGrayscale = Boolean(document.getElementById('compressGrayscale')?.checked);
+                const resultBox = document.getElementById('compressResultBox');
+                const badge = document.getElementById('compressStatusBadge');
+                const noteEl = document.getElementById('compressNote');
+                resultBox.classList.remove('hidden');
+                document.getElementById('compressFileName').textContent = file.name;
+                badge.className = 'badge badge-amber';
+                badge.textContent = 'Memproses...';
+                noteEl.textContent = 'Mengoptimalkan struktur berkas di browser...';
+
+                try {
+                    const origBytes = await file.arrayBuffer();
+                    let outBlob = null;
+                    let detailNote = '';
+
+                    if (ext === 'docx') {
+                        if (typeof JSZip === 'undefined') throw new Error('JSZip belum dimuat');
+                        const zip = await JSZip.loadAsync(origBytes);
+                        let imgCount = 0;
+                        let pngConverted = 0;
+                        const renamedMap = [];
+                        const entries = Object.keys(zip.files);
+
+                        for (const name of entries) {
+                            if (isExtreme && (/^docProps\/thumbnail\./i.test(name) || /^word\/printerSettings\//i.test(name))) {
+                                zip.remove(name);
+                                continue;
+                            }
+                            if (/^word\/media\/.+\.(jpe?g|png)$/i.test(name) && !zip.files[name].dir) {
+                                const raw = await zip.files[name].async('uint8array');
+                                const isPng = /\.png$/i.test(name);
+                                const mime = isPng ? 'image/png' : 'image/jpeg';
+                                const res = await compressImageBlob(raw, mime, quality, isExtreme && isPng, useGrayscale);
+                                if (res.convertedToJpg) {
+                                    const newName = name.replace(/\.png$/i, '.jpg');
+                                    zip.remove(name);
+                                    zip.file(newName, res.bytes, { compression: 'DEFLATE', compressionOptions: { level: 9 } });
+                                    renamedMap.push([name.replace(/^word\//i, ''), newName.replace(/^word\//i, '')]);
+                                    pngConverted++;
+                                } else {
+                                    zip.file(name, res.bytes, { compression: 'DEFLATE', compressionOptions: { level: 9 } });
+                                }
+                                imgCount++;
+                            }
+                        }
+
+                        if (renamedMap.length > 0) {
+                            for (const relName of Object.keys(zip.files)) {
+                                if (/^word\/_rels\/.+\.rels$/i.test(relName) && !zip.files[relName].dir) {
+                                    let xml = await zip.files[relName].async('string');
+                                    for (const [oldTarget, newTarget] of renamedMap) {
+                                        xml = xml.split(oldTarget).join(newTarget);
+                                    }
+                                    zip.file(relName, xml, { compression: 'DEFLATE', compressionOptions: { level: 9 } });
+                                }
+                            }
+                            if (zip.files['[Content_Types].xml']) {
+                                let ct = await zip.files['[Content_Types].xml'].async('string');
+                                if (!/Extension="jpg"/i.test(ct)) {
+                                    ct = ct.replace('</Types>', '<Default Extension="jpg" ContentType="image/jpeg"/></Types>');
+                                    zip.file('[Content_Types].xml', ct, { compression: 'DEFLATE', compressionOptions: { level: 9 } });
+                                }
+                            }
+                        }
+
+                        outBlob = await zip.generateAsync({
+                            type: 'blob',
+                            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                            compression: 'DEFLATE',
+                            compressionOptions: { level: 9 }
+                        });
+                        detailNote = isExtreme
+                            ? `Word Ekstrem: ${imgCount} gambar dioptimalkan (${pngConverted} PNG dikonversi ke JPEG + XML relasi diperbarui)${useGrayscale ? ', Grayscale aktif' : ''}.`
+                            : `Word (.docx) dikemas ulang DEFLATE level 9 (${imgCount} media gambar dioptimalkan).`;
+                    } else {
+                        if (typeof PDFLib === 'undefined') throw new Error('pdf-lib belum dimuat');
+                        const pdfMode = document.getElementById('pdfCompressMode')?.value || 'aggressive';
+                        if (pdfMode === 'aggressive' && typeof pdfjsLib !== 'undefined') {
+                            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                            const loadingTask = pdfjsLib.getDocument({ data: origBytes.slice(0) });
+                            const srcPdf = await loadingTask.promise;
+                            const newPdf = await PDFLib.PDFDocument.create();
+                            const renderScale = isExtreme ? 0.8 : quality <= 0.5 ? 1.0 : quality <= 0.7 ? 1.25 : 1.5;
+                            const totalPages = srcPdf.numPages;
+
+                            for (let p = 1; p <= totalPages; p++) {
+                                noteEl.textContent = `Merender & mengompres halaman ${p} dari ${totalPages}${isExtreme ? ' (Mode Ekstrem)' : ''}...`;
+                                const page = await srcPdf.getPage(p);
+                                const baseVp = page.getViewport({ scale: 1.0 });
+                                const vp = page.getViewport({ scale: renderScale });
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.max(1, Math.floor(vp.width));
+                                canvas.height = Math.max(1, Math.floor(vp.height));
+                                const ctx = canvas.getContext('2d');
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                                if (useGrayscale) applyGrayscaleFilter(ctx, canvas.width, canvas.height);
+
+                                const jpegBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+                                const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+                                const embeddedImg = await newPdf.embedJpg(jpegBytes);
+                                const newPage = newPdf.addPage([baseVp.width, baseVp.height]);
+                                newPage.drawImage(embeddedImg, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+                            }
+                            const pdfBytes = await newPdf.save({ useObjectStreams: true });
+                            outBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+                            detailNote = `PDF ${isExtreme ? 'Ekstrem' : 'Agresif'}: ${totalPages} halaman (skala ${renderScale}x, JPEG ${Math.round(quality * 100)}%${useGrayscale ? ', Grayscale' : ''}).`;
+                        } else {
+                            const pdfDoc = await PDFLib.PDFDocument.load(origBytes, { ignoreEncryption: true });
+                            pdfDoc.setTitle('');
+                            pdfDoc.setAuthor('');
+                            pdfDoc.setSubject('');
+                            pdfDoc.setKeywords([]);
+                            pdfDoc.setProducer('SUPER DEWA Optimizer');
+                            pdfDoc.setCreator('');
+                            const pdfBytes = await pdfDoc.save({ useObjectStreams: true, addDefaultPage: false });
+                            outBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+                            detailNote = 'PDF Struktur (Lossless): metadata dibersihkan dan object streams dioptimalkan tanpa mengubah teks.';
+                        }
+                    }
+
+                    const finalBlob = outBlob.size < file.size ? outBlob : new Blob([origBytes], { type: file.type });
+                    const saved = Math.max(0, ((file.size - finalBlob.size) / file.size) * 100);
+                    lastCompressedBlob = finalBlob;
+                    lastCompressedName = file.name.replace(/\.(pdf|docx)$/i, '-compressed.$1');
+                    lastCompressedSizeText = formatBytes(finalBlob.size);
+
+                    document.getElementById('compOrigSize').textContent = formatBytes(file.size);
+                    document.getElementById('compNewSize').textContent = lastCompressedSizeText;
+                    document.getElementById('compSavedPct').textContent = saved.toFixed(1) + '%';
+                    noteEl.textContent = saved > 0 ? detailNote : `${detailNote} File asli sudah sangat terkompresi sehingga ukuran dipertahankan optimal.`;
+                    badge.className = 'badge badge-emerald';
+                    badge.textContent = 'Siap Diunduh';
+                    logAudit('COMPRESS', `Kompresi ${file.name} (${saved.toFixed(1)}% hemat)`);
+                } catch (err) {
+                    badge.className = 'badge badge-red';
+                    badge.textContent = 'Gagal';
+                    noteEl.textContent = 'Berkas tidak dapat diproses (pastikan PDF/DOCX tidak terenkripsi password).';
+                }
+            }
+
+            document.getElementById('compressLevel').addEventListener('change', (e) => {
+                const gs = document.getElementById('compressGrayscale');
+                if (gs && parseFloat(e.target.value) <= 0.3) {
+                    gs.checked = true;
+                    showToast('Mode Ekstrem aktif: Grayscale otomatis dinyalakan untuk ukuran terkecil');
+                }
+            });
+
+            const dropzone = document.getElementById('compressDropzone');
+            const fileInput = document.getElementById('compressFileInput');
+            dropzone.addEventListener('click', () => fileInput.click());
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files[0]) handleCompressFile(e.dataTransfer.files[0]);
+            });
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files[0]) handleCompressFile(fileInput.files[0]);
+            });
+            document.getElementById('btnDownloadCompressed').addEventListener('click', () => {
+                if (!lastCompressedBlob) return;
+                const url = URL.createObjectURL(lastCompressedBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = lastCompressedName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Mengunduh ${lastCompressedName}`);
+            });
+            document.getElementById('btnSaveCompressedToArchive').addEventListener('click', () => {
+                if (!lastCompressedName) return;
+                const doc = {
+                    id: 'DOC-' + String(state.documents.length + 1).padStart(2, '0'),
+                    judul: lastCompressedName,
+                    kategori: 'Arsip',
+                    ukuran: lastCompressedSizeText || '0 KB',
+                    uploader: currentUser ? currentUser.nama : 'Komando'
+                };
+                state.documents.unshift(doc);
+                logAudit('CREATE', `Mencatat hasil kompresi ${doc.id} ke arsip`);
+                saveState();
+                renderMediaModule();
+                showToast(`${lastCompressedName} dicatat ke Repositori Arsip`);
+            });
+
+            // === FIREBASE RTDB & BACKUP/RESTORE JSON HANDLERS ===
+            document.getElementById('btnSaveFirebase').addEventListener('click', async () => {
+                const url = document.getElementById('fbDbUrl').value.trim();
+                const token = document.getElementById('fbAuthToken').value.trim();
+                if (!url.startsWith('https://')) {
+                    showToast('URL Firebase harus diawali https://');
+                    return;
+                }
+                try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify({ url, token })); } catch (e) {}
+                logAudit('CONFIG', 'Menghubungkan Firebase Realtime Database');
+                await pushStateToFirebase(false);
+            });
+            document.getElementById('btnPullFirebase').addEventListener('click', () => pullStateFromFirebase(false));
+            document.getElementById('btnPushFirebase').addEventListener('click', () => pushStateToFirebase(false));
+            document.getElementById('btnDisconnectFirebase').addEventListener('click', () => {
+                try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+                document.getElementById('fbDbUrl').value = '';
+                document.getElementById('fbAuthToken').value = '';
+                updateFirebaseBadge('local');
+                showToast('Kembali ke penyimpanan lokal browser');
+            });
+
+            document.getElementById('btnBackupJson').addEventListener('click', () => {
+                downloadTextFile(`super-dewa-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+                logAudit('BACKUP', 'Ekspor backup database JSON');
+            });
+            const restoreInput = document.getElementById('inputRestoreJson');
+            document.getElementById('btnRestoreJson').addEventListener('click', () => restoreInput.click());
+            restoreInput.addEventListener('change', () => {
+                const file = restoreInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(String(reader.result || '{}'));
+                        if (!Array.isArray(parsed.personnel) || !Array.isArray(parsed.posts)) {
+                            throw new Error('Struktur JSON tidak valid');
+                        }
+                        state = parsed;
+                        logAudit('RESTORE', `Memulihkan database dari ${file.name}`);
+                        saveState();
+                        renderAllBadges();
+                        renderSettingsModule();
+                        showToast('Database berhasil dipulihkan dari JSON');
+                    } catch (err) {
+                        showToast('File backup JSON tidak valid');
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // === MODAL INTEGRASI GITHUB + FIREBASE (IKON SUDUT KANAN ATAS) ===
+            function copyTextSafe(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => showToast('Tautan kombinasi disalin')).catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+            function fallbackCopy(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showToast('Tautan kombinasi disalin'); } catch (e) {}
+                ta.remove();
+            }
+
+            function openCloudHubModal() {
+                const cfg = getFirebaseConfig();
+                const ghUrl = getGithubUrl();
+                const fbClean = (cfg.url || DEFAULT_FIREBASE_CONFIG.url).replace(/\/+$/, '');
+                const combinedLink = ghUrl && ghUrl !== 'https://github.com/'
+                    ? `${ghUrl.replace(/\?.*$/, '')}?fb=${encodeURIComponent(fbClean)}`
+                    : `${fbClean}/super_dewa_v3.json`;
+
+                openModal('Integrasi GitHub &amp; Firebase RTDB', `
+                    <div class="detail-row">
+                        <span>DATABASE FIREBASE</span>
+                        <span class="badge badge-emerald">Terhubung</span>
+                    </div>
+                    <div class="form-group" style="margin-top:10px;">
+                        <label class="form-label">Endpoint Firebase Realtime Database</label>
+                        <input type="text" class="input td-mono" value="${fbClean}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cloudGhInput">Link GitHub Pages / Repository Anda</label>
+                        <input type="url" id="cloudGhInput" class="input" value="${ghUrl}" placeholder="https://username.github.io/super-dewa/">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Link Kombinasi (GitHub + Firebase)</label>
+                        <input type="text" id="cloudCombinedOut" class="input td-mono" value="${combinedLink}" readonly>
+                    </div>
+                    <div class="toolbar" style="margin-bottom:0;">
+                        <button type="button" class="btn btn-gold btn-sm" id="btnSaveGhLink">Simpan Link GitHub</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="btnCopyCombined">Salin Link Kombinasi</button>
+                        <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="linkOpenGithub">Buka GitHub</a>
+                        <a href="${fbClean}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Buka Firebase</a>
+                    </div>
+                    <div class="toolbar" style="margin-top:10px;margin-bottom:0;">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnHubPullFb">Tarik Data Firebase</button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="btnHubPushFb">Kirim Data ke Firebase</button>
+                    </div>
+                `);
+
+                const ghInput = document.getElementById('cloudGhInput');
+                const combOut = document.getElementById('cloudCombinedOut');
+                const openGhA = document.getElementById('linkOpenGithub');
+
+                function refreshCombined() {
+                    const val = ghInput.value.trim();
+                    const nextComb = val && val.startsWith('https://') && val !== 'https://github.com/'
+                        ? `${val.replace(/\?.*$/, '')}?fb=${encodeURIComponent(fbClean)}`
+                        : `${fbClean}/super_dewa_v3.json`;
+                    combOut.value = nextComb;
+                    if (val.startsWith('https://')) openGhA.href = val;
+                }
+                ghInput.addEventListener('input', refreshCombined);
+
+                document.getElementById('btnSaveGhLink').addEventListener('click', () => {
+                    const val = ghInput.value.trim();
+                    if (!val.startsWith('https://')) {
+                        showToast('Link GitHub harus diawali https://');
+                        return;
+                    }
+                    try { localStorage.setItem(GH_LINK_KEY, val); } catch (e) {}
+                    refreshCombined();
+                    logAudit('CONFIG', `Memperbarui tautan GitHub: ${val}`);
+                    showToast('Tautan GitHub tersimpan');
+                });
+                document.getElementById('btnCopyCombined').addEventListener('click', () => copyTextSafe(combOut.value));
+                document.getElementById('btnHubPullFb').addEventListener('click', () => pullStateFromFirebase(false));
+                document.getElementById('btnHubPushFb').addEventListener('click', () => pushStateToFirebase(false));
+            }
+
+            document.getElementById('btnCloudHubPublic').addEventListener('click', openCloudHubModal);
+            document.getElementById('btnCloudHubTop').addEventListener('click', openCloudHubModal);
+
+            // Init + Sinkron awal dengan Firebase RTDB
+            showPublic();
+            pullStateFromFirebase(true);
+        })();
+    </script>
+</body>
+</html>
