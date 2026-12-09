@@ -1,0 +1,9 @@
+{
+  "name": "SU-DE | Pusat Komando & Kompresi Dokumen",
+  "short_name": "SU-DE",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06090f",
+  "theme_color": "#06090f",
+  "description": "Platform Pusat Komando SU-DE dengan Peta GPS, Kompresi Ekstrem PDF/DOCX, Chatbot AI, dan Firebase RTDB."
+}
